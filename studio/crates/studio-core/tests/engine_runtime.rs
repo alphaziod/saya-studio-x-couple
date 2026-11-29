@@ -164,7 +164,7 @@ fn engine_dir_follows_saya_engine_dir() {
 
 /// Fake engine with the three modules the `--poses-all` bridge mode uses.
 fn poses_engine() -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("moteur-poses-{}", uuid_like()));
+    let dir = std::env::temp_dir().join(format!("moteur-poses-{}", unique_dir_suffix()));
     std::fs::create_dir_all(dir.join("moteur")).unwrap();
     std::fs::write(dir.join("test_solo.py"), "").unwrap();
     std::fs::write(dir.join("moteur/noyau.py"), "SEED = []\ndef graine_tirage(g):\n    SEED.append(g)\n").unwrap();
@@ -177,8 +177,16 @@ fn poses_engine() -> PathBuf {
     dir
 }
 
-fn uuid_like() -> String {
-    format!("{}-{}", std::process::id(), Instant::now().elapsed().as_nanos())
+/// Unique name for this test's temporary directory: process id, wall-clock nanoseconds and a
+/// per-process counter, so tests running in parallel in the same process never share a directory.
+fn unique_dir_suffix() -> String {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    format!("{}-{}-{}", std::process::id(), nanos, NEXT.fetch_add(1, Ordering::Relaxed))
 }
 
 #[test]
