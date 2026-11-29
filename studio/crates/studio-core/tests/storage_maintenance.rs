@@ -7,7 +7,7 @@ use studio_core::{backup, Database};
 struct Tmp(PathBuf);
 impl Tmp {
     fn new() -> Self {
-        let p = std::env::temp_dir().join(format!("storage-maint-{}", uuid_like()));
+        let p = std::env::temp_dir().join(format!("storage-maint-{}", unique_dir_suffix()));
         fs::create_dir_all(&p).unwrap();
         Tmp(p)
     }
@@ -20,15 +20,16 @@ impl Drop for Tmp {
         let _ = fs::remove_dir_all(&self.0);
     }
 }
-fn uuid_like() -> String {
-    format!(
-        "{}-{:?}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
-    )
+/// Unique name for this test's temporary directory: process id, wall-clock nanoseconds and a
+/// per-process counter, so tests running in parallel in the same process never share a directory.
+fn unique_dir_suffix() -> String {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    format!("{}-{}-{}", std::process::id(), nanos, NEXT.fetch_add(1, Ordering::Relaxed))
 }
 
 const NEW_INDEXES: [&str; 5] = [
