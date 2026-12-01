@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Prompt writing help
+    url: https://github.com/alphaziod/saya-studio-x-couple/blob/main/docs/PROMPTS_GUIDE_EN.md
+    about: Read the prompt guide first (MAIN / ACTION / P1 / P2).
+  - name: Report a security problem privately
+    url: https://github.com/alphaziod/saya-studio-x-couple/security/advisories/new
+    about: Please do not open a public issue for security problems.
