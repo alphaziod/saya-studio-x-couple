@@ -8,7 +8,6 @@ Public-facing files (README, docs, workflows) are also checked for explicit word
 """
 
 import argparse
-import json
 import os
 import re
 import sys

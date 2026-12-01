@@ -359,7 +359,6 @@ class SayaCoupleUSDUPass:
         # -- restore_to_base: bicubic back to the PHASE size (base_image) ----------
         out_height, out_width = int(upscaled.shape[1]), int(upscaled.shape[2])
         if config.restore_to_base and (out_width, out_height) != (base_width, base_height):
-            import torch  # local: only loads torch at actual execution time
             import torch.nn.functional as torch_functional
 
             restored = torch_functional.interpolate(

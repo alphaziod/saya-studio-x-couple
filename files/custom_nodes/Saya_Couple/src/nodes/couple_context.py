@@ -35,7 +35,7 @@ from .couple_imprint_v2 import (
     parse_imprint_json,
     validate_imprint_v2,
 )
-from .couple_reconstruct import SayaCoupleReconstructError, parse_hub_identities, verify_recipe_identities
+from .couple_reconstruct import parse_hub_identities, verify_recipe_identities
 
 CONTEXT_SCHEMA = "saya.couple.context/1"
 TARGETS = ("model_1", "model_2")

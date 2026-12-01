@@ -1,8 +1,6 @@
 """Additive ``saya_role`` tEXt chunk on phase_N PNGs: format, lineage, imprint untouched."""
 
 import json
-import tempfile
-from pathlib import Path
 
 import torch
 

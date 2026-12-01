@@ -182,7 +182,6 @@ def test_multimask_couple_missing_is_a_clear_error():
 def test_m1_lifecycle():
     """M1 (object-patch injection) on a real ModelPatcher: pose / forward / exception / restore, Solo through a patched
     clone, process chaud (a clone dropped without unpatch), prompt change."""
-    import os
 
     import comfy.ldm.modules.attention as attention
     import comfy.model_patcher

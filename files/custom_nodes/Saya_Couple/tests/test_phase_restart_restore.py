@@ -282,7 +282,6 @@ def test_restart_invalidates_old_phase1(tmp_path):
 
 def test_imprint_swap_and_v2_security():
     load_pack()
-    import copy
     import json
     from saya_couple.src.nodes.couple_imprint_v2 import (
         SayaCoupleImprintError,
