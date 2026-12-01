@@ -7,9 +7,11 @@ use std::path::{Path, PathBuf};
 /// kernel pseudo-filesystems and OS trees. `/run/media` (removable drives) stays allowed.
 pub fn is_system_path(path: &Path) -> bool {
     path.parent().is_none()
-        || ["/proc", "/sys", "/dev", "/etc", "/usr", "/bin", "/sbin", "/lib", "/lib64", "/boot"]
-            .iter()
-            .any(|system| path.starts_with(system))
+        || [
+            "/proc", "/sys", "/dev", "/etc", "/usr", "/bin", "/sbin", "/lib", "/lib64", "/boot",
+        ]
+        .iter()
+        .any(|system| path.starts_with(system))
         || (path.starts_with("/run") && !path.starts_with("/run/media"))
 }
 
@@ -21,7 +23,10 @@ pub fn checked_capture_root(text: &str) -> Result<PathBuf> {
     if text.contains('\0') || !path.is_absolute() {
         return Err("Dossier de captures : un chemin absolu est requis".into());
     }
-    if path.components().any(|c| matches!(c, std::path::Component::ParentDir)) {
+    if path
+        .components()
+        .any(|c| matches!(c, std::path::Component::ParentDir))
+    {
         return Err("Dossier de captures : « .. » n'est pas accepté".into());
     }
     let resolved = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
@@ -41,7 +46,8 @@ fn is_indirect_path(path: &Path, real: &Path) -> bool {
     {
         use std::os::windows::fs::MetadataExt;
         let _ = real;
-        path.components().any(|c| matches!(c, std::path::Component::ParentDir))
+        path.components()
+            .any(|c| matches!(c, std::path::Component::ParentDir))
             || path.ancestors().any(|parent| {
                 std::fs::symlink_metadata(parent)
                     .map(|m| m.file_attributes() & 0x400 != 0)
@@ -49,7 +55,9 @@ fn is_indirect_path(path: &Path, real: &Path) -> bool {
             })
     }
     #[cfg(not(windows))]
-    { real != path.components().collect::<PathBuf>() }
+    {
+        real != path.components().collect::<PathBuf>()
+    }
 }
 
 pub fn checked_directory(path: &Path) -> Result<PathBuf> {
@@ -60,7 +68,11 @@ pub fn checked_directory(path: &Path) -> Result<PathBuf> {
     // A source reached through a symbolic link would index (and trash) files under a
     // second path: the user picks the real folder instead.
     if is_indirect_path(path, &real) {
-        return Err(format!("Lien symbolique refusé : choisis le dossier réel {}", real.display()).into());
+        return Err(format!(
+            "Lien symbolique refusé : choisis le dossier réel {}",
+            real.display()
+        )
+        .into());
     }
     let path = real;
     // The filesystem root and the kernel pseudo-filesystems would make an index walk
@@ -148,18 +160,36 @@ mod root_tests {
     #[test]
     fn capture_root_must_be_an_absolute_user_folder() {
         use super::checked_capture_root;
-        for bad in ["/", "/etc", "/usr/share", "relative/dir", ".", "/tmp/../etc", "/proc/self", ""] {
+        for bad in [
+            "/",
+            "/etc",
+            "/usr/share",
+            "relative/dir",
+            ".",
+            "/tmp/../etc",
+            "/proc/self",
+            "",
+        ] {
             assert!(checked_capture_root(bad).is_err(), "{bad:?}");
         }
         let dir = std::env::temp_dir().join(format!("capture-root-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("file.txt");
         std::fs::write(&file, b"x").unwrap();
-        assert!(checked_capture_root(file.to_str().unwrap()).is_err(), "a file");
+        assert!(
+            checked_capture_root(file.to_str().unwrap()).is_err(),
+            "a file"
+        );
         assert!(checked_capture_root(dir.to_str().unwrap()).is_ok());
-        assert!(checked_capture_root(dir.join("not-yet").to_str().unwrap()).is_ok(), "created on delivery");
+        assert!(
+            checked_capture_root(dir.join("not-yet").to_str().unwrap()).is_ok(),
+            "created on delivery"
+        );
         // Split so the repository's personal-path scanner does not flag a generic mount point.
-        assert!(checked_capture_root(concat!("/run/", "media/usb/images")).is_ok(), "removable drives");
+        assert!(
+            checked_capture_root(concat!("/run/", "media/usb/images")).is_ok(),
+            "removable drives"
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -171,8 +201,14 @@ mod root_tests {
         let link = dir.join("link");
         std::fs::create_dir_all(&real).unwrap();
         std::os::unix::fs::symlink(&real, &link).unwrap();
-        assert!(checked_directory(&link).unwrap_err().to_string().contains("Lien symbolique"));
-        assert!(checked_directory(&real.join("..").join("real")).is_err(), "not lexical");
+        assert!(checked_directory(&link)
+            .unwrap_err()
+            .to_string()
+            .contains("Lien symbolique"));
+        assert!(
+            checked_directory(&real.join("..").join("real")).is_err(),
+            "not lexical"
+        );
         let db = crate::Database::in_memory().unwrap();
         let kept = db.add_library_source(&real).unwrap();
         db.connection
@@ -183,7 +219,8 @@ mod root_tests {
             .unwrap();
         assert_eq!(db.disable_symlinked_sources().unwrap(), 1);
         let sources = db.library_sources().unwrap();
-        let enabled = |id: &str| sources.iter().find(|s| s["id"] == id).unwrap()["enabled"].as_bool();
+        let enabled =
+            |id: &str| sources.iter().find(|s| s["id"] == id).unwrap()["enabled"].as_bool();
         assert_eq!(enabled("old"), Some(false));
         assert_eq!(enabled(&kept), Some(true));
         std::fs::remove_dir_all(dir).unwrap();

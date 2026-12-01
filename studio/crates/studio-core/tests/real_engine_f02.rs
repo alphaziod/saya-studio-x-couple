@@ -9,9 +9,12 @@ use std::time::Duration;
 use studio_core::{comfy::Comfy, resources::ComfyMemoryManager, Database};
 
 fn comfy_dir() -> std::path::PathBuf {
-    std::env::var_os("SAYA_COMFYUI_DIR").map(Into::into).unwrap_or_else(|| {
-        std::path::PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join("AI/ComfyUI")
-    })
+    std::env::var_os("SAYA_COMFYUI_DIR")
+        .map(Into::into)
+        .unwrap_or_else(|| {
+            std::path::PathBuf::from(std::env::var_os("HOME").unwrap_or_default())
+                .join("AI/ComfyUI")
+        })
 }
 #[allow(dead_code)]
 fn real_workflow() -> std::path::PathBuf {
@@ -21,13 +24,18 @@ fn real_workflow() -> std::path::PathBuf {
 }
 #[allow(dead_code)]
 fn report_dir() -> std::path::PathBuf {
-    std::env::var_os("SAYA_REAL_REPORT_DIR").map(Into::into).unwrap_or_else(std::env::temp_dir)
+    std::env::var_os("SAYA_REAL_REPORT_DIR")
+        .map(Into::into)
+        .unwrap_or_else(std::env::temp_dir)
 }
 #[allow(dead_code)]
 fn skip_without_workflow() -> bool {
     let missing = !real_workflow().is_file();
     if missing {
-        eprintln!("skip: workflow introuvable ({}) ; régler SAYA_COMFYUI_DIR ou SAYA_REAL_UI_WORKFLOW", real_workflow().display());
+        eprintln!(
+            "skip: workflow introuvable ({}) ; régler SAYA_COMFYUI_DIR ou SAYA_REAL_UI_WORKFLOW",
+            real_workflow().display()
+        );
     }
     missing
 }
@@ -171,7 +179,11 @@ fn real_image_latent_image_pipeline_with_memory() {
     }
     let state = db.pipeline_run(&run).unwrap();
     assert_eq!(state["state"], "completed", "{state}");
-    std::fs::write(report_dir().join("f02-real.json"), json!({"run":state,"steps":report,"vramSamples":samples}).to_string()).unwrap();
+    std::fs::write(
+        report_dir().join("f02-real.json"),
+        json!({"run":state,"steps":report,"vramSamples":samples}).to_string(),
+    )
+    .unwrap();
     assert!(report
         .iter()
         .any(|r| r["memory"].to_string().contains("released")));

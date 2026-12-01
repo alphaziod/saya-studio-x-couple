@@ -202,7 +202,9 @@ fn finished_download_is_filed_under_base_and_category() {
 #[ignore = "network: fetch Civitai metadata for a sandbox copy of a real LoRA"]
 fn fetch_metadata_writes_loramanager_sidecar_and_preview() {
     let Some(source) = std::env::var_os("SAYA_REAL_LORA_FILE").map(std::path::PathBuf::from) else {
-        eprintln!("skip: régler SAYA_REAL_LORA_FILE (un .safetensors local à copier en bac à sable)");
+        eprintln!(
+            "skip: régler SAYA_REAL_LORA_FILE (un .safetensors local à copier en bac à sable)"
+        );
         return;
     };
     let source = source.as_path();

@@ -52,7 +52,9 @@ fn in_queue(queue: &Value, list: &str, prompt: &str) -> bool {
 #[ignore = "real GPU ComfyUI; two SFW prompts, both stopped before completion"]
 fn stopping_a_run_interrupts_the_running_phase_and_dequeues_the_next() {
     let comfy = Comfy::loopback(8188).unwrap();
-    let info = comfy.get("/object_info").expect("ComfyUI must be running on 8188");
+    let info = comfy
+        .get("/object_info")
+        .expect("ComfyUI must be running on 8188");
     let idle = comfy.get("/queue").unwrap();
     assert!(
         idle["queue_running"].as_array().is_some_and(Vec::is_empty)
@@ -70,8 +72,14 @@ fn stopping_a_run_interrupts_the_running_phase_and_dequeues_the_next() {
             .import_workflow(prefix, &graph(fresh_seed(), prefix).to_string())
             .unwrap();
         let prepared = db.prepare_job(&workflow, &[], &info).unwrap();
-        db.submit_job(&prepared.job_id, &prepared.snapshot_hash, true, true, &comfy)
-            .unwrap();
+        db.submit_job(
+            &prepared.job_id,
+            &prepared.snapshot_hash,
+            true,
+            true,
+            &comfy,
+        )
+        .unwrap();
         jobs.push(prepared.job_id);
     }
     let (running, queued) = (jobs[0].clone(), jobs[1].clone());
@@ -86,7 +94,10 @@ fn stopping_a_run_interrupts_the_running_phase_and_dequeues_the_next() {
         {
             break;
         }
-        assert!(start.elapsed() < Duration::from_secs(120), "queue never reached running+pending: {queue}");
+        assert!(
+            start.elapsed() < Duration::from_secs(120),
+            "queue never reached running+pending: {queue}"
+        );
         std::thread::sleep(Duration::from_millis(200));
     }
 
@@ -100,7 +111,11 @@ fn stopping_a_run_interrupts_the_running_phase_and_dequeues_the_next() {
 
     let stopped = db.saya_stop(&run, &comfy, &results).unwrap();
     assert_eq!(stopped["state"], "stopped");
-    assert_eq!(stopped["stopPending"], json!(false), "both controls sent: {stopped}");
+    assert_eq!(
+        stopped["stopPending"],
+        json!(false),
+        "both controls sent: {stopped}"
+    );
 
     let start = Instant::now();
     loop {
@@ -109,12 +124,23 @@ fn stopping_a_run_interrupts_the_running_phase_and_dequeues_the_next() {
         if a == "interrupted" && b == "cancelled" {
             break;
         }
-        assert!(start.elapsed() < Duration::from_secs(60), "running={a} queued={b}");
+        assert!(
+            start.elapsed() < Duration::from_secs(60),
+            "running={a} queued={b}"
+        );
         std::thread::sleep(Duration::from_millis(300));
     }
     let queue = comfy.get("/queue").unwrap();
-    assert!(!in_queue(&queue, "queue_pending", &queued_prompt), "queued prompt left: {queue}");
-    assert!(!in_queue(&queue, "queue_running", &running_prompt), "running prompt left: {queue}");
-    eprintln!("GPU stop proof OK: running={running_prompt} interrupted, queued={queued_prompt} deleted");
+    assert!(
+        !in_queue(&queue, "queue_pending", &queued_prompt),
+        "queued prompt left: {queue}"
+    );
+    assert!(
+        !in_queue(&queue, "queue_running", &running_prompt),
+        "running prompt left: {queue}"
+    );
+    eprintln!(
+        "GPU stop proof OK: running={running_prompt} interrupted, queued={queued_prompt} deleted"
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }

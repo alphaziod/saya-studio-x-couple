@@ -6,9 +6,13 @@ use std::path::Path;
 /// Decoded metadata allowed in one PNG or one text chunk. Real ones hold a workflow of a few MB.
 const MAX_PNG_METADATA: usize = 64 * 1024 * 1024;
 
-pub(crate) fn metadata_decoder(path: &Path) -> Result<png::Decoder<std::io::BufReader<std::fs::File>>> {
+pub(crate) fn metadata_decoder(
+    path: &Path,
+) -> Result<png::Decoder<std::io::BufReader<std::fs::File>>> {
     let mut decoder = png::Decoder::new(std::io::BufReader::new(std::fs::File::open(path)?));
-    decoder.set_limits(png::Limits { bytes: MAX_PNG_METADATA });
+    decoder.set_limits(png::Limits {
+        bytes: MAX_PNG_METADATA,
+    });
     Ok(decoder)
 }
 

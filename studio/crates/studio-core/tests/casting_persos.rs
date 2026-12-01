@@ -24,13 +24,17 @@ fn targeting_rejects_invalid_parameters() {
     );
     let too_many = vec!["CH--9009".to_string(); (engine_runtime::CASTING_MAX as usize) + 1];
     assert!(
-        refusal(engine_runtime::casting_characters(SEED, &too_many)).contains("nombre de persos ciblés"),
+        refusal(engine_runtime::casting_characters(SEED, &too_many))
+            .contains("nombre de persos ciblés"),
         "au-delà du plafond refusé"
     );
     assert!(
-        refusal(engine_runtime::casting_characters(SEED, &["   ".into()])).contains("perso invalide")
+        refusal(engine_runtime::casting_characters(SEED, &["   ".into()]))
+            .contains("perso invalide")
     );
-    assert!(refusal(engine_runtime::casting_characters(SEED, &["".into()])).contains("perso invalide"));
+    assert!(
+        refusal(engine_runtime::casting_characters(SEED, &["".into()])).contains("perso invalide")
+    );
     assert!(
         refusal(engine_runtime::casting_characters(
             SEED,
@@ -39,10 +43,11 @@ fn targeting_rejects_invalid_parameters() {
         .contains("perso invalide"),
         "un identifiant avec séparateur de commande est refusé"
     );
-    assert!(
-        refusal(engine_runtime::casting_characters(SEED, &["CH–0009".into()]))
-            .contains("perso invalide")
-    );
+    assert!(refusal(engine_runtime::casting_characters(
+        SEED,
+        &["CH–0009".into()]
+    ))
+    .contains("perso invalide"));
     let long = "CH--".repeat(17);
     assert!(refusal(engine_runtime::casting_characters(SEED, &[long])).contains("perso invalide"));
     // Clean ids pass local validation: the next refusal comes from the missing engine
@@ -129,7 +134,8 @@ print("CATALOGUE sortie/casting/catalogue.json")
     )
     .unwrap_or_else(|e| panic!("ciblage en échec : {e}"));
     let argv: Vec<String> =
-        serde_json::from_str(&std::fs::read_to_string(engine_dir.join("argv.json")).unwrap()).unwrap();
+        serde_json::from_str(&std::fs::read_to_string(engine_dir.join("argv.json")).unwrap())
+            .unwrap();
     assert_eq!(
         argv,
         [
@@ -272,8 +278,5 @@ fn available_characters_join_registry_to_sheets_by_key_then_by_name() {
     )
     .unwrap();
     let error = db.available_characters(&dir).expect_err("registre vide");
-    assert!(
-        error.to_string().contains("aucun perso validé"),
-        "{error}"
-    );
+    assert!(error.to_string().contains("aucun perso validé"), "{error}");
 }

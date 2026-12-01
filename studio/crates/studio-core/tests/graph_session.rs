@@ -404,63 +404,122 @@ fn module_extraction_from_editor_selection_derives_ports_and_keeps_values() {
 
 #[test]
 fn bypass_ui_node_changes_execution_and_reactivation_restores_it() {
-    let info=json!({"Source":{"input":{"required":{}},"output":["IMAGE"]},"Filter":{"input":{"required":{"image":["IMAGE"]}},"output":["IMAGE"]},"SaveImage":{"input":{"required":{"images":["IMAGE"],"filename_prefix":["STRING"]}},"output":[],"output_node":true}});
-    let ui=json!({"version":0.4,"nodes":[
+    let info = json!({"Source":{"input":{"required":{}},"output":["IMAGE"]},"Filter":{"input":{"required":{"image":["IMAGE"]}},"output":["IMAGE"]},"SaveImage":{"input":{"required":{"images":["IMAGE"],"filename_prefix":["STRING"]}},"output":[],"output_node":true}});
+    let ui = json!({"version":0.4,"nodes":[
         {"id":1,"type":"Source","mode":0,"inputs":[],"outputs":[{"name":"image","type":"IMAGE","links":[1]}],"widgets_values":[],"pos":[0,0]},
         {"id":2,"type":"Filter","mode":0,"inputs":[{"name":"image","type":"IMAGE","link":1}],"outputs":[{"name":"image","type":"IMAGE","links":[2]}],"widgets_values":[],"pos":[0,0]},
         {"id":3,"type":"SaveImage","mode":0,"inputs":[{"name":"images","type":"IMAGE","link":2}],"outputs":[],"widgets_values":["x"],"widgets_values_named":{"filename_prefix":"x"},"pos":[0,0]}],"links":[[1,1,0,2,0,"IMAGE"],[2,2,0,3,0,"IMAGE"]],"groups":[]});
-    let mut session=GraphSession::open_file(&ui.to_string(),&info,"bypass").unwrap();
-    session.apply(EditOp::SetBypass{node:"2".into(),bypass:true}).unwrap();
-    let source=session.export_ui().unwrap();assert_eq!(source["nodes"][1]["mode"],4);
-    let (api,_)=session.prepare_execution(&info).unwrap();assert!(api.get("2").is_none());assert_eq!(api["3"]["inputs"]["images"],json!(["1",0]));
-    let mut reopened=GraphSession::open_file(&source.to_string(),&info,"restored").unwrap();
-    reopened.apply(EditOp::SetBypass{node:"2".into(),bypass:false}).unwrap();
-    let (api,_)=reopened.prepare_execution(&info).unwrap();assert!(api.get("2").is_some());assert_eq!(api["3"]["inputs"]["images"],json!(["2",0]));
-    assert_eq!(ui["nodes"][1]["mode"],0);
+    let mut session = GraphSession::open_file(&ui.to_string(), &info, "bypass").unwrap();
+    session
+        .apply(EditOp::SetBypass {
+            node: "2".into(),
+            bypass: true,
+        })
+        .unwrap();
+    let source = session.export_ui().unwrap();
+    assert_eq!(source["nodes"][1]["mode"], 4);
+    let (api, _) = session.prepare_execution(&info).unwrap();
+    assert!(api.get("2").is_none());
+    assert_eq!(api["3"]["inputs"]["images"], json!(["1", 0]));
+    let mut reopened = GraphSession::open_file(&source.to_string(), &info, "restored").unwrap();
+    reopened
+        .apply(EditOp::SetBypass {
+            node: "2".into(),
+            bypass: false,
+        })
+        .unwrap();
+    let (api, _) = reopened.prepare_execution(&info).unwrap();
+    assert!(api.get("2").is_some());
+    assert_eq!(api["3"]["inputs"]["images"], json!(["2", 0]));
+    assert_eq!(ui["nodes"][1]["mode"], 0);
 }
 
 #[test]
 fn bypass_survives_saya_phase_split_and_unknown_node_is_refused() {
-    let info=json!({"Source":{"input":{"required":{}},"output":["IMAGE"]},"Filter":{"input":{"required":{"image":["IMAGE"]}},"output":["IMAGE"]},"SaveImage":{"input":{"required":{"images":["IMAGE"],"filename_prefix":["STRING"]}},"output":[],"output_node":true}});
-    let ui=json!({"version":0.4,"nodes":[
+    let info = json!({"Source":{"input":{"required":{}},"output":["IMAGE"]},"Filter":{"input":{"required":{"image":["IMAGE"]}},"output":["IMAGE"]},"SaveImage":{"input":{"required":{"images":["IMAGE"],"filename_prefix":["STRING"]}},"output":[],"output_node":true}});
+    let ui = json!({"version":0.4,"nodes":[
         {"id":1,"type":"Source","mode":0,"inputs":[],"outputs":[{"name":"image","type":"IMAGE","links":[1]}],"widgets_values":[],"pos":[0,0],"properties":{"saya_phase":1}},
         {"id":2,"type":"Filter","mode":0,"inputs":[{"name":"image","type":"IMAGE","link":1}],"outputs":[{"name":"image","type":"IMAGE","links":[2]}],"widgets_values":[],"pos":[0,0],"properties":{"saya_phase":1}},
         {"id":3,"type":"SaveImage","mode":0,"inputs":[{"name":"images","type":"IMAGE","link":2}],"outputs":[],"widgets_values":["x"],"pos":[0,0],"properties":{"saya_phase":1}}],"links":[[1,1,0,2,0,"IMAGE"],[2,2,0,3,0,"IMAGE"]],"groups":[]});
-    let mut session=GraphSession::open_file(&ui.to_string(),&info,"phase-bypass").unwrap();
-    session.apply(EditOp::SetBypass{node:"2".into(),bypass:true}).unwrap();
-    let source=session.export_ui().unwrap().to_string();
-    let phase=studio_core::workflow_ui_api::convert_ui_phase(&source,Some(&info),1).unwrap();
-    assert!(phase["api"].get("2").is_none(),"le node bypassé ne part pas à ComfyUI");
-    assert_eq!(phase["api"]["3"]["inputs"]["images"],json!(["1",0]));
-    session.apply(EditOp::SetBypass{node:"2".into(),bypass:false}).unwrap();
-    let phase=studio_core::workflow_ui_api::convert_ui_phase(&session.export_ui().unwrap().to_string(),Some(&info),1).unwrap();
-    assert_eq!(phase["api"]["3"]["inputs"]["images"],json!(["2",0]));
-    assert!(session.apply(EditOp::SetBypass{node:"999".into(),bypass:true}).is_err());
+    let mut session = GraphSession::open_file(&ui.to_string(), &info, "phase-bypass").unwrap();
+    session
+        .apply(EditOp::SetBypass {
+            node: "2".into(),
+            bypass: true,
+        })
+        .unwrap();
+    let source = session.export_ui().unwrap().to_string();
+    let phase = studio_core::workflow_ui_api::convert_ui_phase(&source, Some(&info), 1).unwrap();
+    assert!(
+        phase["api"].get("2").is_none(),
+        "le node bypassé ne part pas à ComfyUI"
+    );
+    assert_eq!(phase["api"]["3"]["inputs"]["images"], json!(["1", 0]));
+    session
+        .apply(EditOp::SetBypass {
+            node: "2".into(),
+            bypass: false,
+        })
+        .unwrap();
+    let phase = studio_core::workflow_ui_api::convert_ui_phase(
+        &session.export_ui().unwrap().to_string(),
+        Some(&info),
+        1,
+    )
+    .unwrap();
+    assert_eq!(phase["api"]["3"]["inputs"]["images"], json!(["2", 0]));
+    assert!(session
+        .apply(EditOp::SetBypass {
+            node: "999".into(),
+            bypass: true
+        })
+        .is_err());
 }
 
 #[test]
 fn bypass_reaches_every_embedded_saya_preset_phase_and_restores() {
-    let info=json!({"Source":{"input":{"required":{}},"output":["IMAGE"]},"Filter":{"input":{"required":{"image":["IMAGE"]}},"output":["IMAGE"]},"SaveImage":{"input":{"required":{"images":["IMAGE"],"filename_prefix":["STRING"]}},"output":[],"output_node":true}});
-    let graph=|mute:i64|json!({"version":0.4,"nodes":[
+    let info = json!({"Source":{"input":{"required":{}},"output":["IMAGE"]},"Filter":{"input":{"required":{"image":["IMAGE"]}},"output":["IMAGE"]},"SaveImage":{"input":{"required":{"images":["IMAGE"],"filename_prefix":["STRING"]}},"output":[],"output_node":true}});
+    let graph = |mute: i64| {
+        json!({"version":0.4,"nodes":[
         {"id":1,"type":"Source","mode":0,"inputs":[],"outputs":[{"name":"image","type":"IMAGE","links":[1]}],"widgets_values":[],"pos":[0,0]},
         {"id":2,"type":"Filter","mode":mute,"inputs":[{"name":"image","type":"IMAGE","link":1}],"outputs":[{"name":"image","type":"IMAGE","links":[2]}],"widgets_values":[],"pos":[0,0]},
-        {"id":3,"type":"SaveImage","mode":0,"inputs":[{"name":"images","type":"IMAGE","link":2}],"outputs":[],"widgets_values":["x"],"pos":[0,0]}],"links":[[1,1,0,2,0,"IMAGE"],[2,2,0,3,0,"IMAGE"]],"groups":[]});
+        {"id":3,"type":"SaveImage","mode":0,"inputs":[{"name":"images","type":"IMAGE","link":2}],"outputs":[],"widgets_values":["x"],"pos":[0,0]}],"links":[[1,1,0,2,0,"IMAGE"],[2,2,0,3,0,"IMAGE"]],"groups":[]})
+    };
     // Six embedded passes; pass 6 already mutes the filter (mute) and must stay so.
-    let mut source=graph(0);
-    source["extra"]=json!({"saya_preset":{"version":1,"phases":[graph(0),graph(0),graph(0),graph(0),graph(0),graph(2)]}});
-    let mut session=GraphSession::open_file(&source.to_string(),&info,"preset-bypass").unwrap();
-    session.apply(EditOp::SetBypass{node:"2".into(),bypass:true}).unwrap();
-    let edited=session.export_ui().unwrap();
+    let mut source = graph(0);
+    source["extra"] = json!({"saya_preset":{"version":1,"phases":[graph(0),graph(0),graph(0),graph(0),graph(0),graph(2)]}});
+    let mut session = GraphSession::open_file(&source.to_string(), &info, "preset-bypass").unwrap();
+    session
+        .apply(EditOp::SetBypass {
+            node: "2".into(),
+            bypass: true,
+        })
+        .unwrap();
+    let edited = session.export_ui().unwrap();
     for phase in 1..=5 {
-        let pass=studio_core::saya_preset::phase_source(&edited,phase).unwrap().unwrap();
-        let api=studio_core::workflow_ui_api::convert_ui_phase(&pass.to_string(),Some(&info),phase).unwrap();
-        assert!(api["api"].get("2").is_none(),"passe {phase}");
-        assert_eq!(api["api"]["3"]["inputs"]["images"],json!(["1",0]));
+        let pass = studio_core::saya_preset::phase_source(&edited, phase)
+            .unwrap()
+            .unwrap();
+        let api =
+            studio_core::workflow_ui_api::convert_ui_phase(&pass.to_string(), Some(&info), phase)
+                .unwrap();
+        assert!(api["api"].get("2").is_none(), "passe {phase}");
+        assert_eq!(api["api"]["3"]["inputs"]["images"], json!(["1", 0]));
     }
-    let muted=studio_core::saya_preset::phase_source(&edited,6).unwrap().unwrap();
-    assert_eq!(muted["nodes"][1]["mode"],2);
-    session.apply(EditOp::SetBypass{node:"2".into(),bypass:false}).unwrap();
-    let restored=studio_core::saya_preset::phase_source(&session.export_ui().unwrap(),1).unwrap().unwrap();
-    let api=studio_core::workflow_ui_api::convert_ui_phase(&restored.to_string(),Some(&info),1).unwrap();
-    assert_eq!(api["api"]["3"]["inputs"]["images"],json!(["2",0]));
+    let muted = studio_core::saya_preset::phase_source(&edited, 6)
+        .unwrap()
+        .unwrap();
+    assert_eq!(muted["nodes"][1]["mode"], 2);
+    session
+        .apply(EditOp::SetBypass {
+            node: "2".into(),
+            bypass: false,
+        })
+        .unwrap();
+    let restored = studio_core::saya_preset::phase_source(&session.export_ui().unwrap(), 1)
+        .unwrap()
+        .unwrap();
+    let api = studio_core::workflow_ui_api::convert_ui_phase(&restored.to_string(), Some(&info), 1)
+        .unwrap();
+    assert_eq!(api["api"]["3"]["inputs"]["images"], json!(["2", 0]));
 }

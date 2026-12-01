@@ -32,7 +32,10 @@ fn observed_formats_preserve_text_variants_duplicates_and_atomicity() {
     // P1 kept as written, the anatomy appended; no action, quality or negative.
     assert_eq!(e.blocks["P1"], "  exact, (tag:1.2)\nété 🌸, anatomy");
     let roles: Vec<&String> = e.blocks.as_object().unwrap().keys().collect();
-    assert!(roles.iter().all(|r| ["P1", "BG"].contains(&r.as_str())), "{roles:?}");
+    assert!(
+        roles.iter().all(|r| ["P1", "BG"].contains(&r.as_str())),
+        "{roles:?}"
+    );
     assert!(e.identity.to_string().contains("18446744073709551615"));
     assert!(db.grok_import(&[choice(e, None)], false).is_err());
     let result = db.grok_import(&[choice(e, None)], true).unwrap();

@@ -1,9 +1,9 @@
 pub mod action_drafts;
-pub mod user_config;
 pub mod contracts;
 pub mod fsutil;
 pub mod paths;
 mod storage;
+pub mod user_config;
 
 pub use storage::Database;
 

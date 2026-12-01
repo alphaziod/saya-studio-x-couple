@@ -29,7 +29,12 @@ fn unique_dir_suffix() -> String {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    format!("{}-{}-{}", std::process::id(), nanos, NEXT.fetch_add(1, Ordering::Relaxed))
+    format!(
+        "{}-{}-{}",
+        std::process::id(),
+        nanos,
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    )
 }
 
 const NEW_INDEXES: [&str; 5] = [
@@ -70,7 +75,10 @@ fn rotate_backups_keeps_only_the_most_recent_n() {
     assert!(tmp.0.join("studio-v28-3.sqlite3").exists());
     assert!(tmp.0.join("unrelated.sqlite3").exists());
     // Fewer files than N: nothing is deleted.
-    assert_eq!(backup::rotate_backups(&tmp.0, "studio-v", ".sqlite3", 5).unwrap(), 0);
+    assert_eq!(
+        backup::rotate_backups(&tmp.0, "studio-v", ".sqlite3", 5).unwrap(),
+        0
+    );
 }
 
 #[test]
@@ -108,7 +116,10 @@ fn migration_backups_are_rotated_to_two() {
             .unwrap()
             .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
             .collect();
-        let count = names.iter().filter(|n| n.starts_with("migration-") && n.ends_with(".sqlite3")).count();
+        let count = names
+            .iter()
+            .filter(|n| n.starts_with("migration-") && n.ends_with(".sqlite3"))
+            .count();
         assert!(legacy.exists(), "legacy backup kept");
         assert_eq!(count, (round + 1).min(2), "round {round}");
         // Sidecars of rotated-out backups are removed with them.
@@ -141,7 +152,11 @@ fn migration_0029_applies_on_fresh_db_and_on_v28() {
         assert!(has_index(&conn, name), "missing {name} after v28 upgrade");
     }
     let rows: i64 = conn
-        .query_row("SELECT count(*) FROM schema_migrations WHERE version=29", [], |r| r.get(0))
+        .query_row(
+            "SELECT count(*) FROM schema_migrations WHERE version=29",
+            [],
+            |r| r.get(0),
+        )
         .unwrap();
     assert_eq!(rows, 1);
 }
@@ -176,6 +191,10 @@ fn explain_query_plans_before_and_after_0029() {
     }
     assert!(after[0].contains("generation_jobs_created"), "{}", after[0]);
     assert!(after[1].contains("job_events_job"), "{}", after[1]);
-    assert!(after[2].contains("generation_jobs_comfy_prompt"), "{}", after[2]);
+    assert!(
+        after[2].contains("generation_jobs_comfy_prompt"),
+        "{}",
+        after[2]
+    );
     assert!(after[3].contains("pipeline_run_steps_job"), "{}", after[3]);
 }

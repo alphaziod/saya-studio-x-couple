@@ -18,16 +18,26 @@ fn refusal(result: studio_core::Result<engine_runtime::DryRunOutcome>) -> String
 
 #[test]
 fn rotations_mode_a_rejects_invalid_parameters() {
-    assert!(refusal(engine_runtime::casting_character(SEED, "CH--9009", 0)).contains("nombre d'OC"));
-    assert!(refusal(engine_runtime::casting_character(SEED, "CH--9009", 5000)).contains("nombre d'OC"));
+    assert!(
+        refusal(engine_runtime::casting_character(SEED, "CH--9009", 0)).contains("nombre d'OC")
+    );
+    assert!(
+        refusal(engine_runtime::casting_character(SEED, "CH--9009", 5000)).contains("nombre d'OC")
+    );
     assert!(refusal(engine_runtime::casting_character(SEED, "   ", 2)).contains("perso invalide"));
     assert!(refusal(engine_runtime::casting_character(SEED, "", 2)).contains("perso invalide"));
     assert!(
-        refusal(engine_runtime::casting_character(SEED, "CH--9009; rm -rf", 2))
-            .contains("perso invalide"),
+        refusal(engine_runtime::casting_character(
+            SEED,
+            "CH--9009; rm -rf",
+            2
+        ))
+        .contains("perso invalide"),
         "un identifiant avec séparateur de commande est refusé"
     );
-    assert!(refusal(engine_runtime::casting_character(SEED, "CH–0009", 2)).contains("perso invalide"));
+    assert!(
+        refusal(engine_runtime::casting_character(SEED, "CH–0009", 2)).contains("perso invalide")
+    );
     let long = "CH--".repeat(17);
     assert!(refusal(engine_runtime::casting_character(SEED, &long, 2)).contains("perso invalide"));
 }
@@ -153,7 +163,8 @@ print("CATALOGUE sortie/casting/catalogue.json")
     )
     .unwrap_or_else(|e| panic!("mode A en échec : {e}"));
     let argv: Vec<String> =
-        serde_json::from_str(&std::fs::read_to_string(engine_dir.join("argv.json")).unwrap()).unwrap();
+        serde_json::from_str(&std::fs::read_to_string(engine_dir.join("argv.json")).unwrap())
+            .unwrap();
     assert_eq!(
         argv,
         ["--poses", "CH--9201", "--casting", "2", "--graine", "7"]
@@ -177,7 +188,8 @@ print("CATALOGUE sortie/casting/catalogue.json")
     )
     .unwrap_or_else(|e| panic!("mode B en échec : {e}"));
     let argv: Vec<String> =
-        serde_json::from_str(&std::fs::read_to_string(engine_dir.join("argv.json")).unwrap()).unwrap();
+        serde_json::from_str(&std::fs::read_to_string(engine_dir.join("argv.json")).unwrap())
+            .unwrap();
     assert_eq!(
         argv,
         [

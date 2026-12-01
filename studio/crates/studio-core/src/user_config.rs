@@ -121,13 +121,18 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let db = Database::open(&dir.join("a.sqlite3")).unwrap();
         db.set_preference("language", json!("en")).unwrap();
-        db.set_preference("loraFavorites", json!(["x.safetensors"])).unwrap();
-        db.set_preference("gallerySelection", json!(["not mirrored"])).unwrap();
+        db.set_preference("loraFavorites", json!(["x.safetensors"]))
+            .unwrap();
+        db.set_preference("gallerySelection", json!(["not mirrored"]))
+            .unwrap();
         db.export_settings_to(&config).unwrap();
         let saved: Value =
             serde_json::from_slice(&std::fs::read(settings_file(&config)).unwrap()).unwrap();
         assert_eq!(saved["language"], "en");
-        assert!(saved.get("gallerySelection").is_none(), "drafts and selections stay local");
+        assert!(
+            saved.get("gallerySelection").is_none(),
+            "drafts and selections stay local"
+        );
 
         // A fresh database takes the missing settings back; an existing value is kept.
         let other = Database::open(&dir.join("b.sqlite3")).unwrap();

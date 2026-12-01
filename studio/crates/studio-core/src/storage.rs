@@ -32,7 +32,10 @@ impl Database {
             crate::backup::ensure_backup_space(path, &folder)?;
             // Named after the database so rotation never touches another
             // database's backups when several share one folder.
-            let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("studio");
+            let stem = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("studio");
             let backup = folder.join(format!(
                 "migration-{stem}-v{version}-{}.sqlite3",
                 uuid::Uuid::new_v4()
@@ -233,7 +236,9 @@ impl Database {
             tx.pragma_update(None, "user_version", VERSION)?;
         }
         if version < 31 {
-            tx.execute_batch(include_str!("../../../migrations/0031_gallery_cover_capture.sql"))?;
+            tx.execute_batch(include_str!(
+                "../../../migrations/0031_gallery_cover_capture.sql"
+            ))?;
             tx.pragma_update(None, "user_version", VERSION)?;
         }
         tx.commit()?;

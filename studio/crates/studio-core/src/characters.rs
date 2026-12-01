@@ -166,12 +166,19 @@ impl Database {
         if (key == "devMode" || key == "updateCheck") && !value.is_boolean() {
             return Err("Préférence invalide".into());
         }
-        const LANGUAGES: [&str; 14] = ["fr","en","ja","ko","zh-CN","zh-TW","pt-BR","es","ru","tr","ar","vi","th","id"];
+        const LANGUAGES: [&str; 14] = [
+            "fr", "en", "ja", "ko", "zh-CN", "zh-TW", "pt-BR", "es", "ru", "tr", "ar", "vi", "th",
+            "id",
+        ];
         if key == "language" && !value.as_str().is_some_and(|code| LANGUAGES.contains(&code)) {
             return Err("Langue inconnue".into());
         }
         // Empty string = follow the interface language.
-        if key == "fileNamingLanguage" && !value.as_str().is_some_and(|code| code.is_empty() || LANGUAGES.contains(&code)) {
+        if key == "fileNamingLanguage"
+            && !value
+                .as_str()
+                .is_some_and(|code| code.is_empty() || LANGUAGES.contains(&code))
+        {
             return Err("Langue inconnue".into());
         }
         if key == "language_setup_completed" && !value.is_boolean() {

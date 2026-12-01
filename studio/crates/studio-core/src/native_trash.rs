@@ -4,9 +4,16 @@ use std::path::Path;
 
 #[cfg(not(any(windows, target_os = "macos")))]
 pub(crate) fn recycle(path: &Path) -> Result<()> {
-    let output = std::process::Command::new("gio").args(["trash", "--"]).arg(path).output()?;
+    let output = std::process::Command::new("gio")
+        .args(["trash", "--"])
+        .arg(path)
+        .output()?;
     if !output.status.success() {
-        return Err(format!("Corbeille indisponible : {}", String::from_utf8_lossy(&output.stderr)).into());
+        return Err(format!(
+            "Corbeille indisponible : {}",
+            String::from_utf8_lossy(&output.stderr)
+        )
+        .into());
     }
     Ok(())
 }
@@ -20,12 +27,16 @@ fn recycle_mac(path: &Path) -> Result<std::path::PathBuf> {
     NSFileManager::defaultManager()
         .trashItemAtURL_resultingItemURL_error(&url, Some(&mut destination))
         .map_err(|e| format!("Corbeille indisponible : {e}"))?;
-    destination.and_then(|u| u.path()).map(|p| p.to_string().into())
+    destination
+        .and_then(|u| u.path())
+        .map(|p| p.to_string().into())
         .ok_or_else(|| "Emplacement de corbeille non retourné".into())
 }
 
 #[cfg(target_os = "macos")]
-pub(crate) fn recycle(path: &Path) -> Result<()> { recycle_mac(path).map(|_| ()) }
+pub(crate) fn recycle(path: &Path) -> Result<()> {
+    recycle_mac(path).map(|_| ())
+}
 
 #[cfg(windows)]
 pub(crate) fn recycle(path: &Path) -> Result<()> {
@@ -33,17 +44,33 @@ pub(crate) fn recycle(path: &Path) -> Result<()> {
     // The Shell API requires ordinary drive/UNC names, not Rust's verbatim canonical prefix.
     let path = if let Some(unc) = path.strip_prefix(r"\\?\UNC\") {
         format!(r"\\{unc}")
-    } else { path.strip_prefix(r"\\?\").unwrap_or(path).to_owned() };
+    } else {
+        path.strip_prefix(r"\\?\").unwrap_or(path).to_owned()
+    };
     std::thread::spawn(move || -> Result<()> {
-        use windows::{core::PCWSTR, Win32::{System::Com::*, UI::Shell::*}};
+        use windows::{
+            core::PCWSTR,
+            Win32::{System::Com::*, UI::Shell::*},
+        };
         // A fresh thread owns this apartment and all its COM objects.
         unsafe {
             CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
             struct Apartment;
-            impl Drop for Apartment { fn drop(&mut self) { unsafe { CoUninitialize() } } }
+            impl Drop for Apartment {
+                fn drop(&mut self) {
+                    unsafe { CoUninitialize() }
+                }
+            }
             let _apartment = Apartment;
-            let operation: IFileOperation = CoCreateInstance(&FileOperation, None, CLSCTX_INPROC_SERVER)?;
-            operation.SetOperationFlags(FOF_NO_UI | FOF_NO_CONNECTED_ELEMENTS | FOFX_EARLYFAILURE | FOFX_RECYCLEONDELETE | FOFX_ADDUNDORECORD)?;
+            let operation: IFileOperation =
+                CoCreateInstance(&FileOperation, None, CLSCTX_INPROC_SERVER)?;
+            operation.SetOperationFlags(
+                FOF_NO_UI
+                    | FOF_NO_CONNECTED_ELEMENTS
+                    | FOFX_EARLYFAILURE
+                    | FOFX_RECYCLEONDELETE
+                    | FOFX_ADDUNDORECORD,
+            )?;
             let wide: Vec<u16> = path.encode_utf16().chain(Some(0)).collect();
             let item: IShellItem = SHCreateItemFromParsingName(PCWSTR(wide.as_ptr()), None)?;
             operation.DeleteItem(&item, None)?;
@@ -53,7 +80,9 @@ pub(crate) fn recycle(path: &Path) -> Result<()> {
             }
         }
         Ok(())
-    }).join().map_err(|_| "Échec du service de corbeille")?
+    })
+    .join()
+    .map_err(|_| "Échec du service de corbeille")?
 }
 
 #[cfg(all(test, any(windows, target_os = "macos")))]

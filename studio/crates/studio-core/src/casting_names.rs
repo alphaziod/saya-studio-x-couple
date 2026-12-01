@@ -43,7 +43,8 @@ const DRAWS: u32 = 256;
 fn pools() -> &'static Pools {
     static POOLS: OnceLock<Pools> = OnceLock::new();
     POOLS.get_or_init(|| {
-        serde_json::from_str(include_str!("casting_names.json")).expect("casting_names.json is valid")
+        serde_json::from_str(include_str!("casting_names.json"))
+            .expect("casting_names.json is valid")
     })
 }
 
@@ -54,13 +55,20 @@ fn tag_words(p1: &str) -> String {
         .chars()
         .map(|c| if c.is_alphanumeric() { c } else { ' ' })
         .collect();
-    format!(" {} ", text.split_whitespace().collect::<Vec<_>>().join(" "))
+    format!(
+        " {} ",
+        text.split_whitespace().collect::<Vec<_>>().join(" ")
+    )
 }
 
 fn matching_rule<'a>(rules: &'a [Rule], words: &str) -> Option<&'a str> {
     rules
         .iter()
-        .find(|rule| rule.tags.iter().any(|tag| words.contains(&format!(" {tag} "))))
+        .find(|rule| {
+            rule.tags
+                .iter()
+                .any(|tag| words.contains(&format!(" {tag} ")))
+        })
         .map(|rule| rule.style.as_str())
 }
 
@@ -190,14 +198,25 @@ mod tests {
             assert_eq!(unique.len(), list.len(), "duplicate in {list:?}");
             for name in list {
                 let lower = name.to_lowercase();
-                assert!(!REFUSED.iter().any(|word| lower.contains(word)), "refused name: {name}");
+                assert!(
+                    !REFUSED.iter().any(|word| lower.contains(word)),
+                    "refused name: {name}"
+                );
             }
         };
         for (key, style) in &pools.styles {
             check(&style.prenoms);
             check(&style.noms);
-            assert!(style.prenoms.len() >= 29, "{key}: {} first names", style.prenoms.len());
-            assert!(style.noms.len() >= 19, "{key}: {} surnames", style.noms.len());
+            assert!(
+                style.prenoms.len() >= 29,
+                "{key}: {} first names",
+                style.prenoms.len()
+            );
+            assert!(
+                style.noms.len() >= 19,
+                "{key}: {} surnames",
+                style.noms.len()
+            );
             combinations += style.prenoms.len() * style.noms.len();
         }
         for list in pools.teintes.values() {
@@ -214,22 +233,42 @@ mod tests {
 
     #[test]
     fn style_follows_the_family_then_the_look() {
-        assert_eq!(style_for("elf", "1girl, solo, elf, (pointy ears:1.2)"), "elf");
+        assert_eq!(
+            style_for("elf", "1girl, solo, elf, (pointy ears:1.2)"),
+            "elf"
+        );
         assert_eq!(style_for("dem", "1girl, succubus"), "dem");
-        assert_eq!(style_for("div", "egyptian goddess, (gold usekh collar:1.1)"), "egypte");
-        assert_eq!(style_for("div", "miko, (paper charm hair ornament:1.1)"), "japon");
-        assert_eq!(style_for("kmn", "moth girl, (fluffy moth antennae:1.2)"), "insecte");
-        assert_eq!(style_for("hum", "1girl, gothic, (black lipstick:1.1)"), "edgy");
+        assert_eq!(
+            style_for("div", "egyptian goddess, (gold usekh collar:1.1)"),
+            "egypte"
+        );
+        assert_eq!(
+            style_for("div", "miko, (paper charm hair ornament:1.1)"),
+            "japon"
+        );
+        assert_eq!(
+            style_for("kmn", "moth girl, (fluffy moth antennae:1.2)"),
+            "insecte"
+        );
+        assert_eq!(
+            style_for("hum", "1girl, gothic, (black lipstick:1.1)"),
+            "edgy"
+        );
         assert_eq!(style_for("hum", "1girl, long hair"), "humain");
         assert_eq!(style_for("inconnue", "1girl"), "humain");
         // A word inside another word is not a match.
-        assert_eq!(style_for("hum", "1girl, shelf, onion, demonstration"), "humain");
+        assert_eq!(
+            style_for("hum", "1girl, shelf, onion, demonstration"),
+            "humain"
+        );
     }
 
     #[test]
     fn invented_characters_get_a_styled_stable_unique_name() {
         let batch = || -> Vec<Value> {
-            (0..30).map(|i| oc(&format!("elf-{i:05}"), "elf", "1girl, elf, long hair")).collect()
+            (0..30)
+                .map(|i| oc(&format!("elf-{i:05}"), "elf", "1girl, elf, long hair"))
+                .collect()
         };
         let (mut first, mut second) = (batch(), batch());
         assign_names(&mut first, 42, &HashSet::new());
@@ -239,10 +278,17 @@ mod tests {
         let names: HashSet<&str> = first.iter().map(|s| s["name"].as_str().unwrap()).collect();
         assert_eq!(names.len(), first.len(), "unique in the batch");
         let firsts: HashSet<&str> = names.iter().map(|n| n.split(' ').next().unwrap()).collect();
-        assert_eq!(firsts.len(), first.len(), "first names vary while the pool allows it");
+        assert_eq!(
+            firsts.len(),
+            first.len(),
+            "first names vary while the pool allows it"
+        );
         for shot in &first {
             let name = shot["name"].as_str().unwrap();
-            assert!(style.prenoms.iter().any(|p| name.starts_with(p.as_str())), "{name}");
+            assert!(
+                style.prenoms.iter().any(|p| name.starts_with(p.as_str())),
+                "{name}"
+            );
             assert_eq!(shot["engine_name"], "Engine Name");
             assert_eq!(shot["name_style"], "elf");
         }
@@ -259,10 +305,16 @@ mod tests {
         }
         let open = format!("{} {}", style.prenoms[3], style.noms[2]);
         taken.remove(&open);
-        let mut shots = vec![oc("div-1", "div", "egyptian goddess"), oc("div-2", "div", "egyptian goddess")];
+        let mut shots = vec![
+            oc("div-1", "div", "egyptian goddess"),
+            oc("div-2", "div", "egyptian goddess"),
+        ];
         assign_names(&mut shots, 7, &taken);
         assert_eq!(shots[0]["name"], json!(open), "the only free combination");
-        assert_eq!(shots[1]["name"], "Engine Name", "nothing free: the engine's name stays");
+        assert_eq!(
+            shots[1]["name"], "Engine Name",
+            "nothing free: the engine's name stays"
+        );
     }
 
     #[test]
@@ -286,7 +338,11 @@ mod tests {
         assign_names(&mut shots, 3, &HashSet::new());
         let echoed = shots
             .iter()
-            .filter(|s| tints.iter().any(|t| s["name"].as_str().unwrap().ends_with(t.as_str())))
+            .filter(|s| {
+                tints
+                    .iter()
+                    .any(|t| s["name"].as_str().unwrap().ends_with(t.as_str()))
+            })
             .count();
         assert!((5..=40).contains(&echoed), "{echoed} of 60");
     }

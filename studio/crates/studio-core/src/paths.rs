@@ -11,12 +11,18 @@ fn env_path(name: &str) -> Option<PathBuf> {
 /// Home directory; Windows uses USERPROFILE when HOME is absent.
 #[allow(clippy::unnecessary_lazy_evaluations)]
 pub fn home_dir() -> Result<PathBuf, String> {
-    env_path("HOME").or_else(|| {
-        #[cfg(windows)]
-        { env_path("USERPROFILE") }
-        #[cfg(not(windows))]
-        { None }
-    }).ok_or_else(|| "Variable d'environnement HOME absente".to_string())
+    env_path("HOME")
+        .or_else(|| {
+            #[cfg(windows)]
+            {
+                env_path("USERPROFILE")
+            }
+            #[cfg(not(windows))]
+            {
+                None
+            }
+        })
+        .ok_or_else(|| "Variable d'environnement HOME absente".to_string())
 }
 
 /// ComfyUI installation: `SAYA_COMFYUI_DIR`, otherwise `$HOME/AI/ComfyUI`.
@@ -90,7 +96,11 @@ pub fn pictures_dir() -> Result<PathBuf, String> {
     }
     let home = home_dir()?;
     let images = home.join("Images");
-    Ok(if images.is_dir() { images } else { home.join("Pictures") })
+    Ok(if images.is_dir() {
+        images
+    } else {
+        home.join("Pictures")
+    })
 }
 
 // The shell supplies Tauri's platform-specific resource directory before startup tasks.
@@ -101,7 +111,9 @@ pub fn set_resource_dir(dir: PathBuf) {
 
 /// Python must be installed by the user; an explicit interpreter also supports virtualenvs.
 pub fn python_program() -> String {
-    std::env::var("SAYA_PYTHON").ok().filter(|s| !s.trim().is_empty())
+    std::env::var("SAYA_PYTHON")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
         .unwrap_or_else(|| if cfg!(windows) { "python" } else { "python3" }.into())
 }
 
@@ -123,7 +135,11 @@ mod platform_tests {
         let db = crate::Database::in_memory().unwrap();
         let id = db.add_library_source(&dir).unwrap();
         assert_eq!(db.disable_symlinked_sources().unwrap(), 0);
-        assert!(db.library_sources().unwrap().iter().any(|s| s["id"] == id && s["enabled"] == true));
+        assert!(db
+            .library_sources()
+            .unwrap()
+            .iter()
+            .any(|s| s["id"] == id && s["enabled"] == true));
         std::fs::remove_dir_all(dir).unwrap();
     }
     #[test]

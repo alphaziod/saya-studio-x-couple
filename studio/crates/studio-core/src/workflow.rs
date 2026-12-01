@@ -178,8 +178,14 @@ impl Database {
             AND NOT EXISTS(SELECT 1 FROM recipes r WHERE r.workflow_id=w.id)
             AND NOT EXISTS(SELECT 1 FROM ab_campaigns c WHERE c.workflow_revision_id=w.id)
             AND NOT EXISTS(SELECT 1 FROM prepare_profiles p WHERE p.workflow_revision_id=w.id)";
-        tx.execute(&format!("DELETE FROM workflow_bindings WHERE workflow_revision_id IN ({unused})"), [keep])?;
-        let removed = tx.execute(&format!("DELETE FROM workflow_revisions WHERE id IN ({unused})"), [keep])?;
+        tx.execute(
+            &format!("DELETE FROM workflow_bindings WHERE workflow_revision_id IN ({unused})"),
+            [keep],
+        )?;
+        let removed = tx.execute(
+            &format!("DELETE FROM workflow_revisions WHERE id IN ({unused})"),
+            [keep],
+        )?;
         tx.commit()?;
         Ok(removed)
     }
@@ -755,7 +761,10 @@ mod internal_workflow_tests {
         let graph = json!({"1":{"class_type":"Fixture","inputs":{"text":"sfw"}}}).to_string();
         let user = db.import_workflow("Mine", &graph).unwrap();
         let ids: Vec<String> = (0..25)
-            .map(|_| db.import_internal_workflow("Saya Couple · phase 1", &graph).unwrap())
+            .map(|_| {
+                db.import_internal_workflow("Saya Couple · phase 1", &graph)
+                    .unwrap()
+            })
             .collect();
         // The oldest one is still the provenance of a job.
         db.connection
@@ -764,17 +773,29 @@ mod internal_workflow_tests {
                 [&ids[0]],
             )
             .unwrap();
-        let listed: Vec<String> = db.workflows().unwrap().iter().map(|w| w["id"].as_str().unwrap().to_owned()).collect();
+        let listed: Vec<String> = db
+            .workflows()
+            .unwrap()
+            .iter()
+            .map(|w| w["id"].as_str().unwrap().to_owned())
+            .collect();
         assert_eq!(listed, vec![user.clone()]);
         assert_eq!(db.purge_internal_workflows(20).unwrap(), 4);
         let left = |id: &str| {
             db.connection
-                .query_row("SELECT count(*) FROM workflow_revisions WHERE id=?", [id], |r| r.get::<_, i64>(0))
+                .query_row(
+                    "SELECT count(*) FROM workflow_revisions WHERE id=?",
+                    [id],
+                    |r| r.get::<_, i64>(0),
+                )
                 .unwrap()
         };
         assert_eq!(left(&ids[0]), 1, "job provenance kept");
         assert!(ids[1..5].iter().all(|id| left(id) == 0));
-        assert!(ids[5..].iter().all(|id| left(id) == 1), "20 most recent kept");
+        assert!(
+            ids[5..].iter().all(|id| left(id) == 1),
+            "20 most recent kept"
+        );
         assert_eq!(left(&user), 1);
         assert_eq!(db.purge_internal_workflows(20).unwrap(), 0);
     }

@@ -1,5 +1,5 @@
-use std::path::Path;
 use serde_json::{json, Value};
+use std::path::Path;
 use studio_core::{backup, gallery::Filters, workflow_check, Database, Result};
 
 /// Exit codes of `check-workflow`: 0 complete, 2 missing nodes (or otherwise incomplete), 1 error.
@@ -19,11 +19,19 @@ fn check_workflows(target: &Path, object_info: &Path) -> Result<i32> {
     let (mut incomplete, mut failed) = (false, false);
     let mut reports = Vec::new();
     for path in files {
-        let file = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        let file = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
         let text = std::fs::read_to_string(&path)?;
         // A folder may hold other JSON files (notes, fixtures): only workflows are checked.
         match serde_json::from_str::<Value>(&text) {
-            Ok(v) if v.get("nodes").is_some() || v.as_object().is_some_and(|o| !o.is_empty() && o.values().all(|n| n.get("class_type").is_some())) => {}
+            Ok(v)
+                if v.get("nodes").is_some()
+                    || v.as_object().is_some_and(|o| {
+                        !o.is_empty() && o.values().all(|n| n.get("class_type").is_some())
+                    }) => {}
             Ok(_) => {
                 reports.push(json!({"file": file, "skipped": "not a workflow"}));
                 continue;
@@ -47,7 +55,13 @@ fn check_workflows(target: &Path, object_info: &Path) -> Result<i32> {
         }
     }
     println!("{}", serde_json::to_string_pretty(&reports)?);
-    Ok(if failed { 1 } else if incomplete { 2 } else { 0 })
+    Ok(if failed {
+        1
+    } else if incomplete {
+        2
+    } else {
+        0
+    })
 }
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();

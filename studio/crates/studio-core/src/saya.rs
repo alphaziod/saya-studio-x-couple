@@ -452,8 +452,9 @@ fn run_file(db: &Database, run: &str) -> CoreResult<PathBuf> {
 /// of them again (hundreds of MB, seconds each time). Only changed files are read now.
 type RunStamp = (std::time::SystemTime, u64);
 fn run_cache() -> &'static std::sync::Mutex<std::collections::HashMap<PathBuf, (RunStamp, Value)>> {
-    static CACHE: std::sync::OnceLock<std::sync::Mutex<std::collections::HashMap<PathBuf, (RunStamp, Value)>>> =
-        std::sync::OnceLock::new();
+    static CACHE: std::sync::OnceLock<
+        std::sync::Mutex<std::collections::HashMap<PathBuf, (RunStamp, Value)>>,
+    > = std::sync::OnceLock::new();
     CACHE.get_or_init(Default::default)
 }
 
@@ -541,7 +542,9 @@ impl Database {
             return Ok(Vec::new());
         }
         remove_stale_run_temps(&root);
-        let mut cache = run_cache().lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut cache = run_cache()
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         let mut present = std::collections::HashSet::new();
         let mut runs = Vec::new();
         for entry in std::fs::read_dir(&root)? {
@@ -836,7 +839,10 @@ impl Database {
             Ok(())
         });
         if let Err(error) = outcome {
-            eprintln!("saya: removal journal failed for {}: {error}", file.display());
+            eprintln!(
+                "saya: removal journal failed for {}: {error}",
+                file.display()
+            );
         }
     }
 
@@ -1150,7 +1156,10 @@ impl Database {
             || value["phases"]["1"]["state"] != "succeeded"
             || value["state"] == "paused"
             || !only_pass_one(&value)
-            || !value["casting"]["decision"].as_str().unwrap_or_default().is_empty()
+            || !value["casting"]["decision"]
+                .as_str()
+                .unwrap_or_default()
+                .is_empty()
         {
             return Ok(false);
         }
@@ -1169,7 +1178,10 @@ impl Database {
     ) -> CoreResult<Option<Value>> {
         let runs = self.saya_runs()?;
         let casting: Vec<&Value> = runs.iter().filter(|r| r["casting"].is_object()).collect();
-        if casting.iter().any(|r| pass_one_pending(r) || finish_running(r)) {
+        if casting
+            .iter()
+            .any(|r| pass_one_pending(r) || finish_running(r))
+        {
             return Ok(None);
         }
         let mut queued: Vec<&&Value> = casting
@@ -1188,7 +1200,11 @@ impl Database {
                 .unwrap_or_default()
                 .to_owned()
         });
-        let Some(id) = queued.first().and_then(|r| r["id"].as_str()).map(str::to_owned) else {
+        let Some(id) = queued
+            .first()
+            .and_then(|r| r["id"].as_str())
+            .map(str::to_owned)
+        else {
             return Ok(None);
         };
         let started = self.saya_continue(&id, client, results)?;
@@ -1268,7 +1284,8 @@ impl Database {
                 Some(&serde_json::from_str(source)?),
             )?
         } else {
-            let wf = self.import_internal_workflow("Saya Couple · phase 1", &api["api"].to_string())?;
+            let wf =
+                self.import_internal_workflow("Saya Couple · phase 1", &api["api"].to_string())?;
             self.prepare_job(&wf, &[], &schema_for_validation(info))?
         };
         let casting = serde_json::from_str::<Value>(source)?["extra"]["saya_casting"].clone();
@@ -1505,7 +1522,10 @@ impl Database {
                 break;
             };
             let state = job_state(&job).unwrap_or_else(|| {
-                value["phases"][&key]["state"].as_str().unwrap_or_default().to_owned()
+                value["phases"][&key]["state"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_owned()
             });
             match state.as_str() {
                 "succeeded" => continue,
@@ -1519,11 +1539,14 @@ impl Database {
                 "failed" | "interrupted" | "cancelled" | "draft" => {
                     target = Some((phase, Some(job)))
                 }
-                other => return Err(format!("Passe {phase} dans un état non repris : {other}").into()),
+                other => {
+                    return Err(format!("Passe {phase} dans un état non repris : {other}").into())
+                }
             }
             break;
         }
-        let (phase, previous) = target.ok_or("Toutes les passes sont terminées : rien à reprendre")?;
+        let (phase, previous) =
+            target.ok_or("Toutes les passes sont terminées : rien à reprendre")?;
         if phase == 1 && value["casting"].is_object() {
             return Err("Essai de casting : utiliser « Reprendre » sur le lot".into());
         }
@@ -1533,7 +1556,10 @@ impl Database {
                 retired.push(json!(job));
             }
             value["retiredJobs"] = json!(retired);
-            let mut resumed = value["resumedPhases"].as_array().cloned().unwrap_or_default();
+            let mut resumed = value["resumedPhases"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
             resumed.push(json!({"phase":phase,"previousJob":job,"at":chrono_now()}));
             value["resumedPhases"] = json!(resumed);
         }
@@ -1563,7 +1589,9 @@ impl Database {
         if outcome["confirmed"] != true {
             return Err(format!(
                 "Passe perdue non confirmée : {}",
-                outcome["message"].as_str().unwrap_or("état moteur incertain")
+                outcome["message"]
+                    .as_str()
+                    .unwrap_or("état moteur incertain")
             )
             .into());
         }
@@ -1594,7 +1622,9 @@ impl Database {
                 Ok(false)
             }
             1 => Ok(self.recover_prompt(job, &queue, &history)?.is_some()),
-            _ => Err("Plusieurs prompts du moteur correspondent à ce job : état non confirmé".into()),
+            _ => {
+                Err("Plusieurs prompts du moteur correspondent à ce job : état non confirmé".into())
+            }
         }
     }
 
@@ -1619,7 +1649,9 @@ impl Database {
                 match self.settle_lost_submission(job, client) {
                     Ok(true) => {}
                     Ok(false) => {
-                        controls.push(json!({"job":job,"phase":phase,"action":"abandon_lost","sent":true}));
+                        controls.push(
+                            json!({"job":job,"phase":phase,"action":"abandon_lost","sent":true}),
+                        );
                         continue;
                     }
                     Err(error) => {
@@ -1697,7 +1729,8 @@ impl Database {
                 Some(&serde_json::from_str(source)?),
             )?
         } else {
-            let wf = self.import_internal_workflow("Saya Couple · phase 1", &api["api"].to_string())?;
+            let wf =
+                self.import_internal_workflow("Saya Couple · phase 1", &api["api"].to_string())?;
             self.prepare_job(&wf, &[], &schema_for_validation(&info))?
         };
         // Superseded attempt (same lineage): every job is retired so the gallery hides it,
@@ -1712,17 +1745,25 @@ impl Database {
                 phases
                     .iter()
                     .filter_map(|(phase, info)| {
-                        info["job"].as_str().map(|job| (phase.clone(), job.to_owned()))
+                        info["job"]
+                            .as_str()
+                            .map(|job| (phase.clone(), job.to_owned()))
                     })
                     .collect()
             })
             .unwrap_or_default();
-        let mut finals = value["retiredFinals"].as_array().cloned().unwrap_or_default();
+        let mut finals = value["retiredFinals"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
         for (phase, job_id) in previous {
             if !retired.iter().any(|v| v.as_str() == Some(job_id.as_str())) {
                 retired.push(json!(job_id));
             }
-            if phase == "6" && finished && !finals.iter().any(|v| v.as_str() == Some(job_id.as_str())) {
+            if phase == "6"
+                && finished
+                && !finals.iter().any(|v| v.as_str() == Some(job_id.as_str()))
+            {
                 finals.push(json!(job_id));
             }
         }
@@ -1767,7 +1808,9 @@ impl Database {
 }
 /// The run has no phase beyond pass 1 yet (a finished run may record only phases 1 and 6).
 fn only_pass_one(run: &Value) -> bool {
-    run["phases"].as_object().is_some_and(|phases| phases.keys().all(|k| k == "1"))
+    run["phases"]
+        .as_object()
+        .is_some_and(|phases| phases.keys().all(|k| k == "1"))
 }
 
 /// A casting trial whose pass 1 still has to run or is running. A step-by-step trial not yet
@@ -1937,11 +1980,13 @@ mod split_tests {
             (w(0), w(1), w(2)),
             ("travail".into(), "maître".into(), "fichier".into())
         );
-        assert!(
-            split_phase_source_in(&json!({"nodes":[]}).to_string(), 2, std::slice::from_ref(&dir))
-                .unwrap()
-                .is_none()
-        );
+        assert!(split_phase_source_in(
+            &json!({"nodes":[]}).to_string(),
+            2,
+            std::slice::from_ref(&dir)
+        )
+        .unwrap()
+        .is_none());
         assert!(split_phase_source_in(&work, 3, &[dir]).is_err());
     }
 
@@ -2149,14 +2194,26 @@ mod tests {
         let targets = apply_master_seed(&mut api, SEED).unwrap();
         let written: Vec<String> = targets
             .iter()
-            .map(|t| format!("{}.{}", t["node"].as_str().unwrap(), t["input"].as_str().unwrap()))
+            .map(|t| {
+                format!(
+                    "{}.{}",
+                    t["node"].as_str().unwrap(),
+                    t["input"].as_str().unwrap()
+                )
+            })
             .collect();
         assert_eq!(
             written,
-            ["100032.seed", "100034:100022.seed", "12.noise_seed", "9:29.seed"]
+            [
+                "100032.seed",
+                "100034:100022.seed",
+                "12.noise_seed",
+                "9:29.seed"
+            ]
         );
         for target in &targets {
-            let value = &api[target["node"].as_str().unwrap()]["inputs"][target["input"].as_str().unwrap()];
+            let value =
+                &api[target["node"].as_str().unwrap()]["inputs"][target["input"].as_str().unwrap()];
             assert_eq!(value.as_u64(), Some(SEED), "exact u64 on {target}");
         }
         // Everything else is byte-identical: wires, text widgets, sampling parameters.
@@ -2170,7 +2227,10 @@ mod tests {
             ("12", "cfg"),
             ("7", "width"),
         ] {
-            assert_eq!(api[node]["inputs"][input], before[node]["inputs"][input], "{node}.{input}");
+            assert_eq!(
+                api[node]["inputs"][input], before[node]["inputs"][input],
+                "{node}.{input}"
+            );
         }
         // The exact value survives serialization to the engine.
         assert!(api.to_string().contains("18446744073709551557"));
@@ -2520,10 +2580,18 @@ mod casting_duo_tests {
         std::fs::create_dir_all(&root).unwrap();
         let mut db = Database::open(&root.join("db.sqlite3")).unwrap();
         let id = "casting-duo-keep-001";
-        write_run(&db, id, &json!({"id":id,"state":"running","phases":{"1":{"state":"succeeded"}},
-            "casting":{"shot":{"duo":true,"stem":"duo-one","name":"A x B"}}})).unwrap();
+        write_run(
+            &db,
+            id,
+            &json!({"id":id,"state":"running","phases":{"1":{"state":"succeeded"}},
+            "casting":{"shot":{"duo":true,"stem":"duo-one","name":"A x B"}}}),
+        )
+        .unwrap();
         let client = Comfy::loopback(1).unwrap();
-        let error = db.casting_decide(id, true, &client, &root).unwrap_err().to_string();
+        let error = db
+            .casting_decide(id, true, &client, &root)
+            .unwrap_err()
+            .to_string();
         assert!(error.contains("passe 1"), "{error}");
         db.casting_decide(id, false, &client, &root).unwrap();
         std::fs::remove_dir_all(&root).unwrap();
@@ -2655,12 +2723,31 @@ mod run_cache_tests {
         let dir = std::env::temp_dir().join(format!("saya-run-cache-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let db = Database::open(&dir.join("studio.sqlite3")).unwrap();
-        write_run(&db, "run-cache-0001", &json!({"id":"run-cache-0001","state":"running","source":"{}"})).unwrap();
+        write_run(
+            &db,
+            "run-cache-0001",
+            &json!({"id":"run-cache-0001","state":"running","source":"{}"}),
+        )
+        .unwrap();
         assert_eq!(db.saya_runs().unwrap()[0]["state"], "running");
         assert!(db.saya_runs().unwrap()[0].get("source").is_none());
-        write_run(&db, "run-cache-0001", &json!({"id":"run-cache-0001","state":"completed!","source":"{}"})).unwrap();
-        assert_eq!(db.saya_runs().unwrap()[0]["state"], "completed!", "update seen");
-        write_run(&db, "run-cache-0002", &json!({"id":"run-cache-0002","state":"running"})).unwrap();
+        write_run(
+            &db,
+            "run-cache-0001",
+            &json!({"id":"run-cache-0001","state":"completed!","source":"{}"}),
+        )
+        .unwrap();
+        assert_eq!(
+            db.saya_runs().unwrap()[0]["state"],
+            "completed!",
+            "update seen"
+        );
+        write_run(
+            &db,
+            "run-cache-0002",
+            &json!({"id":"run-cache-0002","state":"running"}),
+        )
+        .unwrap();
         assert_eq!(db.saya_runs().unwrap().len(), 2, "creation seen");
         std::fs::remove_file(saya_runs_root_for_tests(&db).join("run-cache-0001.json")).unwrap();
         let runs = db.saya_runs().unwrap();

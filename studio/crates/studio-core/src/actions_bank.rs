@@ -273,10 +273,7 @@ fn enrich_flaccid_sisters(bank: &mut Vec<(String, String, Value)>) {
         .collect();
     for (nom, famille, source) in sources {
         let sister = format!("{nom}_flaccide");
-        match bank
-            .iter_mut()
-            .find(|(existing, _, _)| *existing == sister)
-        {
+        match bank.iter_mut().find(|(existing, _, _)| *existing == sister) {
             Some((_, _, twin)) => {
                 if let Some(object) = twin.as_object_mut() {
                     object.insert("flaccid".into(), json!(true));
@@ -878,8 +875,7 @@ print("CATALOGUE sortie/casting/catalogue.json")
             .map(|(nom, famille, action)| entry(nom, famille, action, true))
             .collect();
         let avail = |nom: &str| {
-            list
-                .iter()
+            list.iter()
                 .find(|a| a["name"] == nom)
                 .unwrap_or_else(|| panic!("{nom} absent"))["disponible"]
                 .as_bool()

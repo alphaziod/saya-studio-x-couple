@@ -80,7 +80,9 @@ pub fn families(engine: &Path) -> Result<Vec<String>> {
 fn schema_fields(engine: &Path) -> Result<Map<String, Value>> {
     let path = engine.join(ACTIONS).join("schema.json");
     let bytes = std::fs::read(&path).map_err(|e| match e.kind() {
-        std::io::ErrorKind::NotFound => format!("Schéma des actions absent du moteur : {}", path.display()),
+        std::io::ErrorKind::NotFound => {
+            format!("Schéma des actions absent du moteur : {}", path.display())
+        }
         _ => format!("Schéma des actions illisible ({}) : {e}", path.display()),
     })?;
     let schema: Value = serde_json::from_slice(&bytes)?;
@@ -210,7 +212,9 @@ fn bank_file_of(engine: &Path, id: &str) -> Result<Option<(PathBuf, Value)>> {
 fn flag_in_sandbox(root: &Path, id: &str) -> Result<()> {
     let engine = sandbox_engine(root);
     let Some((path, mut payload)) = bank_file_of(&engine, id)? else {
-        return Err(format!("« {id} » absente de la copie de test : refais la copie de test").into());
+        return Err(
+            format!("« {id} » absente de la copie de test : refais la copie de test").into(),
+        );
     };
     let action = payload["actions"][id]
         .as_object_mut()
@@ -232,14 +236,19 @@ pub fn prepare_pending_test(root: &Path, engine: &Path, ids: &[String]) -> Resul
         let row = waiting_row(root, engine, id)?;
         let reason = row["raison"].as_str().unwrap_or_default();
         if !testable(reason) {
-            return Err(format!("« {id} » ne peut pas être tirée seule ({reason}) : test impossible").into());
+            return Err(format!(
+                "« {id} » ne peut pas être tirée seule ({reason}) : test impossible"
+            )
+            .into());
         }
     }
     ensure_sandbox(root, engine, false)?;
     let mut store = read_pending(root)?;
     for id in ids {
         flag_in_sandbox(root, id)?;
-        let prepared = store["prepared"].as_array_mut().expect("normalised by read_pending");
+        let prepared = store["prepared"]
+            .as_array_mut()
+            .expect("normalised by read_pending");
         if !prepared.iter().any(|p| p == id) {
             prepared.push(json!(id));
         }
@@ -378,7 +387,12 @@ pub fn ensure_sandbox(root: &Path, engine: &Path, force: bool) -> Result<()> {
     }
     // Waiting actions prepared for a test are flagged again in the fresh copy; one that no
     // longer exists in the engine is just skipped.
-    for id in read_pending(root)?["prepared"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+    for id in read_pending(root)?["prepared"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+    {
         let _ = flag_in_sandbox(root, id);
     }
     Ok(())
@@ -396,7 +410,9 @@ fn valid_id(id: &str) -> bool {
 /// written (`valide: true`, required by the casting draw and implied by a YES).
 fn checked_action(engine: &Path, id: &str, family: &str, action: &Value) -> Result<Value> {
     if !valid_id(id) {
-        return Err("Identifiant d'action invalide : lettres minuscules, chiffres et _ (64 max)".into());
+        return Err(
+            "Identifiant d'action invalide : lettres minuscules, chiffres et _ (64 max)".into(),
+        );
     }
     if !families(engine)?.iter().any(|f| f == family) {
         return Err(format!("Famille d'actions inconnue : {family}").into());
@@ -448,7 +464,18 @@ fn write_into_sandbox(root: &Path, draft: &Value) -> Result<()> {
         let file = file.to_str().ok_or("Chemin non UTF-8")?;
         solo(
             &engine,
-            &["action", "add", "--famille", family, "--id", id, "--file", file, "--apply", "--yes"],
+            &[
+                "action",
+                "add",
+                "--famille",
+                family,
+                "--id",
+                id,
+                "--file",
+                file,
+                "--apply",
+                "--yes",
+            ],
         )?;
     }
     Ok(())
@@ -471,7 +498,8 @@ pub fn save(root: &Path, engine: &Path, id: &str, family: &str, action: &Value) 
         }
     }
     ensure_sandbox(root, engine, false)?;
-    let draft = json!({"id": id, "famille": family, "action": action, "state": "draft", "updated": now()});
+    let draft =
+        json!({"id": id, "famille": family, "action": action, "state": "draft", "updated": now()});
     write_into_sandbox(root, &draft)?;
     drafts.retain(|d| d["id"] != id);
     drafts.push(draft.clone());
@@ -518,11 +546,23 @@ pub fn promote(root: &Path, engine: &Path, id: &str) -> Result<Value> {
     if drafts[index]["state"] != "draft" {
         return Err(format!("« {id} » est déjà dans le pull réel").into());
     }
-    let family = drafts[index]["famille"].as_str().ok_or("Brouillon sans famille")?.to_owned();
+    let family = drafts[index]["famille"]
+        .as_str()
+        .ok_or("Brouillon sans famille")?
+        .to_owned();
     let action = checked_action(engine, id, &family, &drafts[index]["action"])?;
     let file = action_file(root, id, &action)?;
     let file = file.to_str().ok_or("Chemin non UTF-8")?;
-    let base = ["action", "add", "--famille", family.as_str(), "--id", id, "--file", file];
+    let base = [
+        "action",
+        "add",
+        "--famille",
+        family.as_str(),
+        "--id",
+        id,
+        "--file",
+        file,
+    ];
     solo(engine, &[&base[..], &["--dry-run"]].concat())?;
     let applied = solo(engine, &[&base[..], &["--apply", "--yes"]].concat())?;
     drafts[index]["state"] = json!("promoted");
@@ -541,7 +581,14 @@ pub fn pending_ids(root: &Path) -> Result<Vec<String>> {
         .collect();
     // Waiting actions prepared for a test are drawable from the copy too.
     let store = read_pending(root)?;
-    ids.extend(store["prepared"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_owned));
+    ids.extend(
+        store["prepared"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::to_owned),
+    );
     Ok(ids)
 }
 
@@ -556,7 +603,11 @@ mod tests {
         let actions = engine.join(ACTIONS);
         std::fs::create_dir_all(&actions).unwrap();
         std::fs::write(actions.join("schema.json"), r#"{"requis":["add"],"champs":{"add":"str","note":"str","valide":"bool","pas_solo":"bool"}}"#).unwrap();
-        std::fs::write(actions.join("debout.actions.json"), r#"{"actions":{"existante":{"add":"standing","valide":true}}}"#).unwrap();
+        std::fs::write(
+            actions.join("debout.actions.json"),
+            r#"{"actions":{"existante":{"add":"standing","valide":true}}}"#,
+        )
+        .unwrap();
         std::fs::write(actions.join("assise.actions.json"), r#"{"actions":{}}"#).unwrap();
         std::fs::write(actions.join("_ordre.json"), r#"["existante"]"#).unwrap();
         std::fs::write(engine.join("test_solo.py"), "").unwrap();
@@ -569,7 +620,10 @@ mod tests {
     }
 
     fn bank(engine: &Path, family: &str) -> Value {
-        serde_json::from_slice(&std::fs::read(engine.join(ACTIONS).join(format!("{family}.actions.json"))).unwrap()).unwrap()
+        serde_json::from_slice(
+            &std::fs::read(engine.join(ACTIONS).join(format!("{family}.actions.json"))).unwrap(),
+        )
+        .unwrap()
     }
 
     #[test]
@@ -577,19 +631,54 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("drafts-{}", uuid::Uuid::new_v4()));
         let engine = fake_engine(&dir);
         let root = dir.join("data").join("action-drafts");
-        let draft = save(&root, &engine, "bras_leves", "debout", &json!({"add": "arms up"})).unwrap();
-        assert_eq!(draft["action"]["valide"], true, "a draft is drawable by the casting");
+        let draft = save(
+            &root,
+            &engine,
+            "bras_leves",
+            "debout",
+            &json!({"add": "arms up"}),
+        )
+        .unwrap();
+        assert_eq!(
+            draft["action"]["valide"], true,
+            "a draft is drawable by the casting"
+        );
         let sandbox = sandbox_engine(&root);
-        assert_eq!(bank(&sandbox, "debout")["actions"]["bras_leves"]["add"], "arms up");
-        assert!(bank(&engine, "debout")["actions"].get("bras_leves").is_none(), "real engine untouched");
+        assert_eq!(
+            bank(&sandbox, "debout")["actions"]["bras_leves"]["add"],
+            "arms up"
+        );
+        assert!(
+            bank(&engine, "debout")["actions"]
+                .get("bras_leves")
+                .is_none(),
+            "real engine untouched"
+        );
         assert_eq!(pending_ids(&root).unwrap(), ["bras_leves"]);
 
         // Editing rewrites the copy in place, never the real engine.
-        save(&root, &engine, "bras_leves", "debout", &json!({"add": "arms raised high"})).unwrap();
-        assert_eq!(bank(&sandbox, "debout")["actions"]["bras_leves"]["add"], "arms raised high");
+        save(
+            &root,
+            &engine,
+            "bras_leves",
+            "debout",
+            &json!({"add": "arms raised high"}),
+        )
+        .unwrap();
+        assert_eq!(
+            bank(&sandbox, "debout")["actions"]["bras_leves"]["add"],
+            "arms raised high"
+        );
 
         // Refusals: unknown field, missing text, existing real id, bad id, unknown family.
-        assert!(save(&root, &engine, "x1", "debout", &json!({"add": "a", "inconnu": 1})).is_err());
+        assert!(save(
+            &root,
+            &engine,
+            "x1",
+            "debout",
+            &json!({"add": "a", "inconnu": 1})
+        )
+        .is_err());
         assert!(save(&root, &engine, "x2", "debout", &json!({"note": "a"})).is_err());
         assert!(save(&root, &engine, "existante", "debout", &json!({"add": "a"})).is_err());
         assert!(save(&root, &engine, "Bad-Id", "debout", &json!({"add": "a"})).is_err());
@@ -598,21 +687,48 @@ mod tests {
         // YES: into the real bank, once.
         let promoted = promote(&root, &engine, "bras_leves").unwrap();
         assert_eq!(promoted["state"], "promoted");
-        assert_eq!(bank(&engine, "debout")["actions"]["bras_leves"]["add"], "arms raised high");
+        assert_eq!(
+            bank(&engine, "debout")["actions"]["bras_leves"]["add"],
+            "arms raised high"
+        );
         assert!(promote(&root, &engine, "bras_leves").is_err());
         assert!(pending_ids(&root).unwrap().is_empty());
 
         // A rejected draft leaves the copy and the list; the real engine never saw it.
-        save(&root, &engine, "assise_test", "assise", &json!({"add": "sitting"})).unwrap();
+        save(
+            &root,
+            &engine,
+            "assise_test",
+            "assise",
+            &json!({"add": "sitting"}),
+        )
+        .unwrap();
         delete(&root, "assise_test").unwrap();
-        assert!(bank(&sandbox, "assise")["actions"].get("assise_test").is_none());
-        assert!(bank(&engine, "assise")["actions"].get("assise_test").is_none());
-        assert!(read_drafts(&root).unwrap().iter().all(|d| d["id"] != "assise_test"));
+        assert!(bank(&sandbox, "assise")["actions"]
+            .get("assise_test")
+            .is_none());
+        assert!(bank(&engine, "assise")["actions"]
+            .get("assise_test")
+            .is_none());
+        assert!(read_drafts(&root)
+            .unwrap()
+            .iter()
+            .all(|d| d["id"] != "assise_test"));
 
         // Refreshing the copy replays the pending drafts.
-        save(&root, &engine, "assise_b", "assise", &json!({"add": "sitting b"})).unwrap();
+        save(
+            &root,
+            &engine,
+            "assise_b",
+            "assise",
+            &json!({"add": "sitting b"}),
+        )
+        .unwrap();
         ensure_sandbox(&root, &engine, true).unwrap();
-        assert_eq!(bank(&sandbox, "assise")["actions"]["assise_b"]["add"], "sitting b");
+        assert_eq!(
+            bank(&sandbox, "assise")["actions"]["assise_b"]["add"],
+            "sitting b"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -626,45 +742,86 @@ mod tests {
             r#"{"actions":{"attente":{"add":"sitting"},"duo":{"add":"d","valide":true,"pas_solo":true},"ecartee":{"add":"e","valide":false}}}"#,
         )
         .unwrap();
-        std::fs::write(actions.join("_ordre.json"), r#"["existante","attente","duo","ecartee"]"#).unwrap();
+        std::fs::write(
+            actions.join("_ordre.json"),
+            r#"["existante","attente","duo","ecartee"]"#,
+        )
+        .unwrap();
         let root = dir.join("data").join("action-drafts");
         let real_before = std::fs::read(actions.join("assise.actions.json")).unwrap();
 
         // Listing: unavailable rows with a short reason; structural ones are not testable.
         let view = overview(&root, &engine).unwrap();
-        let row = |id: &str| view["waiting"].as_array().unwrap().iter().find(|r| r["name"] == id).cloned();
+        let row = |id: &str| {
+            view["waiting"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|r| r["name"] == id)
+                .cloned()
+        };
         assert_eq!(row("attente").unwrap()["raison"], "non_validee");
         assert_eq!(row("attente").unwrap()["testable"], true);
         assert_eq!(row("duo").unwrap()["raison"], "duo_seulement");
         assert_eq!(row("duo").unwrap()["testable"], false);
-        assert!(row("existante").is_none(), "available actions are not waiting");
+        assert!(
+            row("existante").is_none(),
+            "available actions are not waiting"
+        );
         assert!(prepare_pending_test(&root, &engine, &["duo".into()]).is_err());
         assert!(prepare_pending_test(&root, &engine, &["existante".into()]).is_err());
         assert!(prepare_pending_test(&root, &engine, &[]).is_err());
 
         // Test: only the copy is flagged drawable; the real engine bytes do not change.
         prepare_pending_test(&root, &engine, &["attente".into()]).unwrap();
-        assert_eq!(bank(&sandbox_engine(&root), "assise")["actions"]["attente"]["valide"], true);
-        assert_eq!(std::fs::read(actions.join("assise.actions.json")).unwrap(), real_before, "real engine untouched");
+        assert_eq!(
+            bank(&sandbox_engine(&root), "assise")["actions"]["attente"]["valide"],
+            true
+        );
+        assert_eq!(
+            std::fs::read(actions.join("assise.actions.json")).unwrap(),
+            real_before,
+            "real engine untouched"
+        );
         assert!(pending_ids(&root).unwrap().contains(&"attente".to_owned()));
         // A refreshed copy replays the flag.
         ensure_sandbox(&root, &engine, true).unwrap();
-        assert_eq!(bank(&sandbox_engine(&root), "assise")["actions"]["attente"]["valide"], true);
+        assert_eq!(
+            bank(&sandbox_engine(&root), "assise")["actions"]["attente"]["valide"],
+            true
+        );
 
         // Refuse: nothing written to the engine, recorded, undoable.
         let refused = refuse_pending(&root, &engine, "ecartee", " trop flou ").unwrap();
-        let ecartee = refused["waiting"].as_array().unwrap().iter().find(|r| r["name"] == "ecartee").unwrap().clone();
+        let ecartee = refused["waiting"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["name"] == "ecartee")
+            .unwrap()
+            .clone();
         assert_eq!(ecartee["refused"]["note"], "trop flou");
-        assert_eq!(std::fs::read(actions.join("assise.actions.json")).unwrap(), real_before, "refusal writes nothing");
+        assert_eq!(
+            std::fs::read(actions.join("assise.actions.json")).unwrap(),
+            real_before,
+            "refusal writes nothing"
+        );
         let back = unrefuse_pending(&root, &engine, "ecartee").unwrap();
-        assert!(back["waiting"].as_array().unwrap().iter().all(|r| r["name"] != "ecartee" || r.get("refused").is_none()));
+        assert!(back["waiting"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|r| r["name"] != "ecartee" || r.get("refused").is_none()));
         assert!(refuse_pending(&root, &engine, "existante", "").is_err());
 
         // Validate: the real engine's CLI writes valide:true and reports its backup.
         assert!(validate_pending(&root, &engine, "duo").is_err());
         let done = validate_pending(&root, &engine, "attente").unwrap();
         assert_eq!(done["last"]["backup"], "_backups/fake-patch-attente");
-        assert_eq!(bank(&engine, "assise")["actions"]["attente"]["valide"], true);
+        assert_eq!(
+            bank(&engine, "assise")["actions"]["attente"]["valide"],
+            true
+        );
         assert!(!pending_ids(&root).unwrap().contains(&"attente".to_owned()));
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -677,7 +834,9 @@ mod tests {
         let root = dir.join("data").join("action-drafts");
         let view = overview(&root, &engine).unwrap();
         assert_eq!(view["fields"], json!({}));
-        let error = save(&root, &engine, "x1", "debout", &json!({"add": "a"})).unwrap_err().to_string();
+        let error = save(&root, &engine, "x1", "debout", &json!({"add": "a"}))
+            .unwrap_err()
+            .to_string();
         assert!(error.contains("Schéma des actions absent"), "{error}");
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -686,7 +845,10 @@ mod tests {
     fn missing_engine_is_reported_not_raised() {
         let dir = std::env::temp_dir().join(format!("drafts-none-{}", uuid::Uuid::new_v4()));
         let view = overview(&dir.join("root"), &dir.join("no-engine")).unwrap();
-        assert!(view["engineMissing"].as_str().unwrap().ends_with("no-engine"));
+        assert!(view["engineMissing"]
+            .as_str()
+            .unwrap()
+            .ends_with("no-engine"));
         assert_eq!(view["families"], json!([]));
     }
 
