@@ -1,0 +1,72 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. The more details you give, the faster it can be fixed.
+  - type: dropdown
+    id: component
+    attributes:
+      label: What are you using?
+      options:
+        - Saya Couple (ComfyUI nodes)
+        - Saya Studio (desktop app)
+        - Installer (install.sh / saya)
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "e.g. Ubuntu 24.04, Windows 11, macOS 15"
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and driver
+      placeholder: "e.g. NVIDIA RTX 4070 (driver 570) or AMD RX 9060 XT (ROCm 7.1)"
+    validations:
+      required: true
+  - type: input
+    id: comfyui
+    attributes:
+      label: ComfyUI version
+      placeholder: "e.g. v0.34.0 or a commit hash"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Saya Couple pack and/or Saya Studio version
+      placeholder: "e.g. Couple 2.3.1, Studio 1.1.1"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste the installer report, the ComfyUI console output or a screenshot. Please remove any personal paths or names first.
+      render: shell
+    validations:
+      required: false

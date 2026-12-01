@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest an idea or an improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation or problem, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+    validations:
+      required: false
+  - type: dropdown
+    id: component
+    attributes:
+      label: Which part is it about?
+      options:
+        - Saya Couple (ComfyUI nodes)
+        - Saya Studio (desktop app)
+        - Installer
+        - Documentation
+        - Not sure
+    validations:
+      required: false

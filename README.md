@@ -1,6 +1,55 @@
 # Saya Studio × Saya Couple
 
+[![Studio desktop CI](https://github.com/alphaziod/saya-studio-x-couple/actions/workflows/studio-desktop.yml/badge.svg)](https://github.com/alphaziod/saya-studio-x-couple/actions/workflows/studio-desktop.yml)
+[![Latest release](https://img.shields.io/github/v/release/alphaziod/saya-studio-x-couple?display_name=tag)](https://github.com/alphaziod/saya-studio-x-couple/releases/latest)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+
 > I wanted two characters and a background to stop fighting each other. This got slightly out of hand.
+
+**Saya Couple** helps you make AI images with **two characters in one picture** without their descriptions getting
+mixed up. It is an add-on for [ComfyUI](https://github.com/comfyanonymous/ComfyUI), a free program that generates
+images on your own computer. **Saya Studio** is an optional desktop app that makes the whole thing easier to use.
+Everything runs locally. It is made for people who already enjoy making images with Stable Diffusion-style models
+and want more control over scenes with several characters.
+
+## Quick install (3 steps)
+
+1. **Download** the **[unified install.sh](https://github.com/alphaziod/saya-studio-x-couple/releases/download/studio-v1.1.1/install.sh)**
+   (Linux and macOS terminal; Windows users: see [Quick start](#quick-start) below).
+2. **Run it** in a terminal, from the folder where you saved it:
+
+   ```bash
+   sh install.sh
+   ```
+
+3. **Choose** what you want when it asks: the **Couple nodes** (for ComfyUI), the **Studio app**, or **both**.
+
+The installer checks your setup first and changes nothing if something is wrong. Back up your ComfyUI folder
+before you start. The **[standalone Couple archive](https://github.com/alphaziod/saya-studio-x-couple/releases/download/studio-v1.1.1/saya-couple-2.3.1.tar.gz)**
+is available in the same release as the app packages. More detail: [Quick start](#quick-start) and
+[Installation in detail](#installation-in-detail).
+
+## Contents
+
+- **Start here:** [What is this?](#what-is-this) · [Quick start](#quick-start) · [Glossary for beginners](#glossary-for-beginners) · [Repository layout](#repository-layout)
+- **Using it:** [Couple and Solo](#couple-mode-and-solo-mode) · [What's in the box](#whats-in-the-box) · [Workflows](#workflows) · [Writing prompts](#writing-prompts) · [Saya Studio](#saya-studio-desktop-app)
+- **Installing and maintaining:** [Upgrading from 1.x](#upgrading-from-1x) · [Installation in detail](#installation-in-detail) · [Verify / Restore](#verify--restore) · [AMD VRAM patch](#amd-vram-safety-patch-optional) · [Compatibility](#compatibility)
+- **Under the hood:** [How it works](#how-it-works) · [Testing](#testing-methodology) · [Known limitations](#known-limitations-and-technical-debt)
+- **Project:** [Licenses and contributing](#reuse-contributions-and-licenses) · [Security](.github/SECURITY.md) · [CHANGELOG](CHANGELOG.md)
+
+## Glossary for beginners
+
+| Word | Meaning |
+|---|---|
+| **ComfyUI** | A free, node-based program that generates images with AI models on your own computer. |
+| **Custom node** | An add-on for ComfyUI that adds new building blocks. Saya Couple is one (a "node pack"). |
+| **Workflow** | A saved graph of nodes: the recipe ComfyUI follows to make an image. Ready-made ones are in `workflows/`. |
+| **LoRA** | A small add-on file that teaches a model a character or a style. Saya Studio includes a LoRA manager. |
+| **MAIN** | The prompt for the world: scene, background, mood, light. Nothing about the characters. |
+| **ACTION** | The prompt for what the two characters do together. |
+| **P1 / P2** | The prompts for the first and the second character: who they are and how they look. |
+
+## What is this?
 
 This repository holds two things, both local and built around ComfyUI:
 
@@ -27,11 +76,6 @@ Current version: **2.3.1** ([CHANGELOG.md](CHANGELOG.md)). Tested on ComfyUI `41
 RDNA4 16 GB. It is first and foremost **a backup of my own ComfyUI setup**, made public in case it helps someone
 with the same problem. Take what you need.
 
-> Download the **[unified install.sh](https://github.com/alphaziod/saya-studio-x-couple/releases/download/studio-v1.1.1/install.sh)**
-and run `sh install.sh`: choose the **Couple nodes**, the **Studio app**, or **both**.
-The **[standalone Couple archive](https://github.com/alphaziod/saya-studio-x-couple/releases/download/studio-v1.1.1/saya-couple-2.3.1.tar.gz)**
-is available in the same release as the app packages.
-
 ## 2.0: no ComfyUI core modification any more
 > Saya Couple 1.x patched `comfy/ldm/modules/attention.py`. **2.0 does not touch any ComfyUI file.** The couple
 > engine lives in the pack and is attached to the model with ComfyUI's official `ModelPatcher.add_object_patch`
@@ -51,25 +95,6 @@ is available in the same release as the app packages.
 > gets stuck). It stays fast on large libraries, resumes runs after a crash and updates itself from GitHub. See [Saya Studio](#saya-studio-desktop-app) below.
 >
 > ![Saya Studio](docs/images/studio-generation.webp)
-
----
-
-**Contents** ·
-[Quick start](#quick-start) ·
-[Upgrading from 1.x](#upgrading-from-1x) ·
-[Couple and Solo](#couple-mode-and-solo-mode) ·
-[What's in the box](#whats-in-the-box) ·
-[Workflows](#workflows) ·
-[Writing prompts](#writing-prompts) ·
-[How it works](#how-it-works) ·
-[Installation in detail](#installation-in-detail) ·
-[Verify / Restore](#verify--restore) ·
-[AMD VRAM patch](#amd-vram-safety-patch-optional) ·
-[Compatibility](#compatibility) ·
-[Testing](#testing-methodology) ·
-[Known limitations](#known-limitations-and-technical-debt) ·
-[Saya Studio](#saya-studio-desktop-app) ·
-[Licenses](#reuse-contributions-and-licenses)
 
 ---
 
@@ -162,6 +187,26 @@ instead of failing in Phase 2. The demo workflow is Couple only.
 
 Nothing under `comfy/` is shipped any more. `patches/legacy/saya_dual_attention_1.x.patch` is only there so the
 installer can remove it from a 1.x install.
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `files/custom_nodes/Saya_Couple/` | The ComfyUI node pack itself (the couple engine, prompt nodes, tests of its own). This is what gets installed into ComfyUI. |
+| `studio/` | Saya Studio, the desktop app (Tauri: Rust backend + Svelte interface), with its own README, docs, packaging and release notes. |
+| `installer/` | The Python code behind `./saya` and `install.sh`: compatibility checks, install, verify, restore. |
+| `saya`, `saya.bat` | Launchers for the installer (Linux / macOS and Windows). |
+| `workflows/` | Ready-to-load ComfyUI workflows: demo, full 6-phase pipeline, and API-format versions. |
+| `docs/` | Prompt guides (EN / FR), release checklist and reports, development history, README images. |
+| `patches/` | Optional patches: the AMD VRAM safety patches, third-party diffs applied by hand, and the legacy 1.x patch kept only so it can be removed. |
+| `tests/` | Proof scripts, installer scenarios, release-bundle and Studio checks, test campaigns. |
+| `tools/` | Maintenance scripts: workflow builders, manifest and release-bundle builders, personal-data scanner, compatibility history scanner. |
+| `.github/` | GitHub Actions workflows (Studio builds, release, registry publishing), issue and pull request templates, security policy. |
+| `MANIFEST.json` | List of every shipped file with its SHA-256, origin and licence; the installer uses it to verify an install. |
+| `compatibility.json` | Which ComfyUI versions were tested or scanned, and the checks used to decide compatibility. |
+| `__init__.py`, `requirements.txt` | Entry point and dependencies for ComfyUI-Manager when the repository is cloned straight into `custom_nodes`. |
+| `CHANGELOG.md` | What changed in each version. |
+| `LICENSE`, `LICENSES/`, `THIRD_PARTY_NOTICES.md` | GPL-3.0 text, the other licence texts, and credits for third-party code. |
 
 ## Workflows
 
