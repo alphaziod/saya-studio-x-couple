@@ -11,6 +11,7 @@ Policy (AMD GPU under ROCm):
 NVIDIA / CPU: not needed, nothing is changed.
 """
 
+from pathlib import Path
 import argparse
 import glob
 import os
@@ -40,7 +41,7 @@ def detect_gpu():
     sizes = []
     for f in glob.glob("/sys/class/drm/card*/device/mem_info_vram_total"):
         try:
-            sizes.append(int(open(f).read()) / 1024**3)
+            sizes.append(int(Path(f).read_text()) / 1024**3)
         except OSError:
             pass
     return ("amd", max(sizes)) if sizes else ("none", 0.0)

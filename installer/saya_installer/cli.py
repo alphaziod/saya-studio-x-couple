@@ -3,6 +3,7 @@
 Fail-closed: if a required check fails, nothing is modified.
 """
 
+from pathlib import Path
 from __future__ import annotations
 
 import argparse
@@ -94,7 +95,7 @@ def comfy_identity(root: str) -> dict:
     ident = {"version": None, "commit": None, "git": False}
     vf = os.path.join(root, "comfyui_version.py")
     if os.path.isfile(vf):
-        m = re.search(r'__version__\s*=\s*"([^"]+)"', open(vf, encoding="utf-8").read())
+        m = re.search(r'__version__\s*=\s*"([^"]+)"', Path(vf).read_text(encoding="utf-8"))
         ident["version"] = m.group(1) if m else None
     try:
         r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, timeout=10)

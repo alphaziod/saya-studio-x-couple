@@ -52,7 +52,7 @@ if not CKPT:
 
 
 def prompts():
-    nodes = {n["id"]: n for n in json.load(open(WORKFLOW))["nodes"]}
+    nodes = {n["id"]: n for n in json.loads(Path(WORKFLOW).read_text())["nodes"]}
     return {name: nodes[nid]["widgets_values"][0] for name, nid in (("main", 144), ("p1", 807), ("p2", 808))}
 
 

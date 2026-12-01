@@ -7,6 +7,7 @@ No version number is trusted: every check reads the real source of the target Co
 REQUIRED failures -> exit code 1 (do not install). OPTIONAL failures are only reported.
 """
 
+from pathlib import Path
 import argparse
 import ast
 import os
@@ -95,7 +96,7 @@ def pack_requirements():
                 continue
             path = os.path.join(dirpath, f)
             where = os.path.relpath(path, PACK)
-            tree = ast.parse(open(path, encoding="utf-8").read())
+            tree = ast.parse(Path(path).read_text(encoding="utf-8"))
             aliases = {}
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):

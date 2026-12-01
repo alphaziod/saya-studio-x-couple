@@ -7,6 +7,7 @@ The clean ComfyUI must be an untouched git checkout (+ MultiMaskCouple and RES4L
 Every scenario runs on its own copy; the given folders are never modified.
 """
 
+from pathlib import Path
 import argparse
 import hashlib
 import json
@@ -64,7 +65,7 @@ def main():
     ap.add_argument("--python", required=True)
     ap.add_argument("--old", help="an incompatible (too old) ComfyUI tree, optional")
     a = ap.parse_args()
-    tested = json.load(open(os.path.join(PKG, "compatibility.json")))["officially_tested"][0]
+    tested = json.loads(Path(os.path.join(PKG, "compatibility.json")).read_text())["officially_tested"][0]
     upstream = {p: sha(os.path.join(a.clean, p)) for p in CORE}
 
     with tempfile.TemporaryDirectory(prefix="saya_scen_") as tmp:
@@ -76,9 +77,9 @@ def main():
         check("A3 model_management.py == tested patched file", sha(os.path.join(r, CORE[1])) == tested["files_patched"][CORE[1]])
         code, out = run(["verify"], r, a.python)
         check("A4 verify RESULT OK", code == 0 and "RESULT        : OK" in out, out[-800:])
-        state1 = json.load(open(os.path.join(r, ".saya_install.json")))
+        state1 = json.loads(Path(os.path.join(r, ".saya_install.json")).read_text())
         code, out = run(["install", "--yes", "--amd", "yes"], r, a.python)
-        state2 = json.load(open(os.path.join(r, ".saya_install.json")))
+        state2 = json.loads(Path(os.path.join(r, ".saya_install.json")).read_text())
         check("A5 re-install idempotent (0 files copied)", code == 0 and "0 copied" in out, out[-600:])
         check("A6 re-install keeps the ORIGINAL backup", state1["backup"] == state2["backup"] and state1["core_files"] == state2["core_files"])
         code, out = run(["restore", "--yes"], r, a.python)
@@ -105,9 +106,9 @@ def main():
         # C. core whose engine entry point is gone (another modification) -> fail closed, nothing touched
         r = copy_tree(a.clean, tmp, "C")
         p = os.path.join(r, CORE[0])
-        txt = open(p, encoding="utf-8").read().replace("n = self.attn2(n, context=context_attn2, value=value_attn2, transformer_options=transformer_options)",
+        txt = Path(p).read_text(encoding="utf-8").replace("n = self.attn2(n, context=context_attn2, value=value_attn2, transformer_options=transformer_options)",
                                                        "n = self.attn2(n, context=context_attn2, value=value_attn2)", 1)
-        open(p, "w", encoding="utf-8").write(txt)
+        Path(p).write_text(txt, encoding="utf-8")
         before = tree_hash(r)
         code, out = run(["install", "--yes"], r, a.python)
         check("C1 modified core -> UNSUPPORTED, exit != 0", code != 0 and "UNSUPPORTED" in out, out[-600:])
@@ -121,11 +122,13 @@ def main():
         bdir, state = _cli.new_backup(r, _cli.comfy_identity(r))
         state["saya_version"] = "1.0.2"
         _cli.backup_file(r, state, CORE[0], "saya_core")
-        patched = _patchlib.apply_to_text(open(os.path.join(r, CORE[0]), encoding="utf-8", newline="").read(), fp)
-        open(os.path.join(r, CORE[0]), "w", encoding="utf-8", newline="").write(patched)
+        with open(os.path.join(r, CORE[0]), encoding="utf-8", newline="") as handle:
+            patched = _patchlib.apply_to_text(handle.read(), fp)
+        with open(os.path.join(r, CORE[0]), "w", encoding="utf-8", newline="") as handle:
+            handle.write(patched)
         state["core_files"][CORE[0]]["sha256_after"] = sha(os.path.join(r, CORE[0]))
         os.makedirs(os.path.join(r, "custom_nodes", "Saya_Couple", "core_patch"), exist_ok=True)
-        open(os.path.join(r, "custom_nodes", "Saya_Couple", "core_patch", "old.patch"), "w").write("legacy file of 1.x\n")
+        Path(os.path.join(r, "custom_nodes", "Saya_Couple", "core_patch", "old.patch")).write_text("legacy file of 1.x\n")
         state["node_dir"]["files"]["custom_nodes/Saya_Couple/core_patch/old.patch"] = sha(os.path.join(r, "custom_nodes", "Saya_Couple", "core_patch", "old.patch"))
         _cli.save_state(r, state)
         check("L0 precondition: 1.x patch applied and recorded", sha(os.path.join(r, CORE[0])) == tested["files_patched_legacy"][CORE[0]])

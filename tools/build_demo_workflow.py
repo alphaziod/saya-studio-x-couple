@@ -8,6 +8,7 @@ hand. Prompts come from workflows/demo_prompt.json. Nothing personal is copied: 
 settings only.
 """
 
+from pathlib import Path
 import argparse
 import copy
 import json
@@ -74,7 +75,7 @@ def write_api_prompt(wf, url, out):
                     if name == "seed" and widgets and widgets[0] in ("fixed", "randomize", "increment", "decrement"):
                         widgets.pop(0)
         prompt[str(n["id"])] = {"class_type": n["type"], "inputs": inputs}
-    json.dump(prompt, open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    Path(out).write_text(json.dumps(prompt, indent=1, ensure_ascii=False), encoding="utf-8")
     print("wrote", out, f"({len(prompt)} nodes)")
 
 
@@ -83,8 +84,8 @@ def main():
     ap.add_argument("--source", required=True)
     ap.add_argument("--object-info", default="http://127.0.0.1:8188", help="running ComfyUI, used to write the API prompt (input order per node type)")
     a = ap.parse_args()
-    src = json.load(open(a.source, encoding="utf-8"))
-    prompts = json.load(open(os.path.join(PKG, "workflows", "demo_prompt.json"), encoding="utf-8"))
+    src = json.loads(Path(a.source).read_text(encoding="utf-8"))
+    prompts = json.loads(Path(os.path.join(PKG, "workflows", "demo_prompt.json")).read_text(encoding="utf-8"))
 
     s1, sg1, _ = effective_sampler(src, S1_NAME)
     s2, _, _ = effective_sampler(src, S2_NAME)
@@ -208,7 +209,7 @@ def main():
               {"id": 5, "title": "5 · Output", "bounding": [2500, -40, 500, 780], "color": "#444", "flags": {}}],
           "config": {}, "extra": {"ds": {"scale": 0.55, "offset": [120, 330]}}, "version": 0.4}
     out = os.path.join(PKG, "workflows", "Saya_Couple_Demo.json")
-    json.dump(wf, open(out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    Path(out).write_text(json.dumps(wf, indent=1, ensure_ascii=False), encoding="utf-8")
     write_api_prompt(wf, a.object_info, os.path.join(PKG, "workflows", "Saya_Couple_Demo_api.json"))
 
     print("Sampler 1 (source effective -> demo):")

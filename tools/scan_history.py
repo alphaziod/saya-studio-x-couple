@@ -7,6 +7,7 @@ scanned versions: only their source files are read. MultiMaskCouple is assumed i
 custom node, not part of ComfyUI).
 """
 
+from pathlib import Path
 import argparse
 import datetime
 import json
@@ -62,9 +63,9 @@ def main():
         rows.append(row)
         print(f"{t:10} {date}  " + " | ".join(f"{k.split(' (')[0]}: {v['status']}" for k, v in res.items()), flush=True)
     path = os.path.join(PKG, "compatibility.json")
-    data = json.load(open(path))
+    data = json.loads(Path(path).read_text())
     data["history_scan"] = {"scanned_on": datetime.date.today().isoformat(), "method": "static capability checks of the installer, MultiMaskCouple assumed present", "results": rows}
-    json.dump(data, open(path, "w"), indent=1)
+    Path(path).write_text(json.dumps(data, indent=1))
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 """Offline checks of the Saya Studio part of the installer: python3 tests/test_studio_app.py"""
+from pathlib import Path
 import os
 import sys
 
@@ -43,7 +44,7 @@ for key, fmt in [("arch", "arch"), ("endeavouros", "arch"), ("manjaro", "arch"),
 import tempfile
 with tempfile.TemporaryDirectory() as d:
     f = os.path.join(d, "os-release")
-    open(f, "w").write('NAME="Fedora Linux"\nID=fedora\nPRETTY_NAME="Fedora Linux 42"\n')
+    Path(f).write_text('NAME="Fedora Linux"\nID=fedora\nPRETTY_NAME="Fedora Linux 42"\n')
     assert s.os_release(f)["ID"] == "fedora"
 
 DEB = "saya-studio_1.0.1_amd64.deb"
