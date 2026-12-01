@@ -44,7 +44,11 @@ const FORMAT: u64 = 100042;
 /// show the same character, so their image belongs to `<id>` in the pickers.
 fn character_key(id: &str) -> &str {
     match id.rsplit_once("-rot") {
-        Some((base, n)) if !base.is_empty() && n.len() == 2 && n.bytes().all(|b| b.is_ascii_digit()) => base,
+        Some((base, n))
+            if !base.is_empty() && n.len() == 2 && n.bytes().all(|b| b.is_ascii_digit()) =>
+        {
+            base
+        }
         _ => id,
     }
 }
@@ -424,7 +428,10 @@ impl crate::Database {
                 Value::Object(rows) => rows.values().collect(),
                 _ => Vec::new(),
             };
-            taken.extend(rows.iter().filter_map(|row| row["name"].as_str().map(str::to_owned)));
+            taken.extend(
+                rows.iter()
+                    .filter_map(|row| row["name"].as_str().map(str::to_owned)),
+            );
         }
         Ok(taken)
     }
@@ -592,10 +599,9 @@ impl crate::Database {
                  WHERE comfy_prompt_id IS NOT NULL AND id IN ({})",
                 vec!["?"; groupe.len()].join(",")
             ))?;
-            let rows = request
-                .query_map(rusqlite::params_from_iter(groupe.iter()), |rankée| {
-                    Ok((rankée.get::<_, String>(0)?, rankée.get::<_, String>(1)?))
-                })?;
+            let rows = request.query_map(rusqlite::params_from_iter(groupe.iter()), |rankée| {
+                Ok((rankée.get::<_, String>(0)?, rankée.get::<_, String>(1)?))
+            })?;
             for ligne in rows {
                 let (job, prompt) = ligne?;
                 out.insert(job, prompt);
@@ -930,35 +936,84 @@ fn complete_anatomy(p1: &str, anatomy: &str) -> (String, Option<String>) {
         .map(|s| if s == "big" { "medium" } else { s })
         .unwrap_or("small");
     let colour = hair_colour(p1);
-    let pubic = if colour.is_empty() { "pubic hair".to_owned() } else { format!("{colour} pubic hair") };
+    let pubic = if colour.is_empty() {
+        "pubic hair".to_owned()
+    } else {
+        format!("{colour} pubic hair")
+    };
     let (head, tail) = match size {
-        "tiny" => ("(tiny penis:1.25), (very small penis:1.15), cute_penis", "(tiny testicles:1.2), small scrotum"),
-        "small" => ("(small penis:1.25), cute_penis", "(small testicles:1.2), small scrotum"),
+        "tiny" => (
+            "(tiny penis:1.25), (very small penis:1.15), cute_penis",
+            "(tiny testicles:1.2), small scrotum",
+        ),
+        "small" => (
+            "(small penis:1.25), cute_penis",
+            "(small testicles:1.2), small scrotum",
+        ),
         _ => ("(medium penis:1.25)", "(medium testicles:1.2)"),
     };
     let rebuilt = format!(
         "{head}, erect penis, erection, (slightly veiny penis:0.9), well-shaped penis, smooth glans, penis matching skin tone, (scrotum matching skin tone:1.15), {tail}, {pubic}"
     );
-    let source = if lower.contains("cage") { "cage" } else if lower.contains("bulge") { "renflement sous la tenue" } else { "sans pénis" };
-    let note = format!("Anatomie rebâtie : l'essai n'en montrait pas ({source}). Taille {size}, à vérifier.");
+    let source = if lower.contains("cage") {
+        "cage"
+    } else if lower.contains("bulge") {
+        "renflement sous la tenue"
+    } else {
+        "sans pénis"
+    };
+    let note = format!(
+        "Anatomie rebâtie : l'essai n'en montrait pas ({source}). Taille {size}, à vérifier."
+    );
     (rebuilt, Some(note))
 }
 
 /// Hair colour key of a P1 (engine `hair_key`, plus the shades it does not know).
 pub(crate) fn hair_colour(p1: &str) -> &'static str {
-    const BASE: [&str; 14] = ["black", "brown", "blonde", "red", "pink", "blue", "aqua", "green", "purple", "white", "grey", "gray", "silver", "orange"];
-    const EXTRA: [(&str, &str); 10] = [("chestnut", "brown"), ("honey", "blonde"), ("platinum", "white"), ("lavender", "purple"), ("violet", "purple"), ("magenta", "pink"), ("copper", "red"), ("auburn", "red"), ("apricot", "orange"), ("peach", "orange")];
-    let hairy = ["hair", "bob", "curls", "ponytail", "twintails", "braid", "waves", "bun", "locks"];
+    const BASE: [&str; 14] = [
+        "black", "brown", "blonde", "red", "pink", "blue", "aqua", "green", "purple", "white",
+        "grey", "gray", "silver", "orange",
+    ];
+    const EXTRA: [(&str, &str); 10] = [
+        ("chestnut", "brown"),
+        ("honey", "blonde"),
+        ("platinum", "white"),
+        ("lavender", "purple"),
+        ("violet", "purple"),
+        ("magenta", "pink"),
+        ("copper", "red"),
+        ("auburn", "red"),
+        ("apricot", "orange"),
+        ("peach", "orange"),
+    ];
+    let hairy = [
+        "hair",
+        "bob",
+        "curls",
+        "ponytail",
+        "twintails",
+        "braid",
+        "waves",
+        "bun",
+        "locks",
+    ];
     for tag in p1.split(',').map(|t| t.trim().to_lowercase()) {
-        let words: Vec<&str> = tag.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
-        if !words.iter().any(|w| hairy.contains(w)) || tag.contains("pubic") || tag.contains("eye") {
+        let words: Vec<&str> = tag
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .collect();
+        if !words.iter().any(|w| hairy.contains(w)) || tag.contains("pubic") || tag.contains("eye")
+        {
             continue;
         }
         if let Some((_, colour)) = EXTRA.iter().find(|(w, _)| tag.contains(w)) {
             return colour;
         }
         if let Some(word) = BASE.iter().find(|b| words.contains(b)) {
-            return match *word { "gray" | "silver" => "grey", w => w };
+            return match *word {
+                "gray" | "silver" => "grey",
+                w => w,
+            };
         }
     }
     ""
@@ -992,18 +1047,53 @@ mod controle_tests {
             )
             .unwrap();
         let run = |id: &str, at: &str, action: &str, perso: &str, asset: &str, kept: bool| {
-            crate::saya::write_run(&db, id, &json!({"id": id, "createdAt": at,
+            crate::saya::write_run(
+                &db,
+                id,
+                &json!({"id": id, "createdAt": at,
                 "phases": {"1": {"asset": asset}},
-                "casting": {"published": kept, "shot": {"action_name": action, "id": perso}}}))
+                "casting": {"published": kept, "shot": {"action_name": action, "id": perso}}}),
+            )
             .unwrap();
         };
-        run("00000000-0000-4000-8000-000000000001", "2026-10-01T00:00:00Z", "bras_leves", "CH--0001", "old", false);
-        run("00000000-0000-4000-8000-000000000002", "2026-10-02T00:00:00Z", "bras_leves", "CH--0002", "new", false);
-        run("00000000-0000-4000-8000-000000000003", "2026-09-01T00:00:00Z", "assise", "CH--0002", "kept", true);
-        run("00000000-0000-4000-8000-000000000004", "2026-10-03T00:00:00Z", "assise", "CH--0003", "gone", false);
+        run(
+            "00000000-0000-4000-8000-000000000001",
+            "2026-10-01T00:00:00Z",
+            "bras_leves",
+            "CH--0001",
+            "old",
+            false,
+        );
+        run(
+            "00000000-0000-4000-8000-000000000002",
+            "2026-10-02T00:00:00Z",
+            "bras_leves",
+            "CH--0002",
+            "new",
+            false,
+        );
+        run(
+            "00000000-0000-4000-8000-000000000003",
+            "2026-09-01T00:00:00Z",
+            "assise",
+            "CH--0002",
+            "kept",
+            true,
+        );
+        run(
+            "00000000-0000-4000-8000-000000000004",
+            "2026-10-03T00:00:00Z",
+            "assise",
+            "CH--0003",
+            "gone",
+            false,
+        );
         let p = db.casting_previews().unwrap();
         assert_eq!(p["actions"]["bras_leves"], "new", "latest trial");
-        assert_eq!(p["actions"]["assise"], "kept", "kept wins, missing file skipped");
+        assert_eq!(
+            p["actions"]["assise"], "kept",
+            "kept wins, missing file skipped"
+        );
         assert_eq!(p["persos"]["CH--0002"], "kept");
         assert_eq!(p["persos"]["CH--0001"], "old");
         assert!(p["persos"].get("CH--0003").is_none());
@@ -1011,12 +1101,22 @@ mod controle_tests {
         db.connection
             .execute("INSERT INTO assets(id,library_id,relative_path,availability) VALUES('rot','lib','e.png','present')", [])
             .unwrap();
-        run("00000000-0000-4000-8000-000000000005", "2026-10-04T00:00:00Z", "", "CH--0004-rot01", "rot", false);
+        run(
+            "00000000-0000-4000-8000-000000000005",
+            "2026-10-04T00:00:00Z",
+            "",
+            "CH--0004-rot01",
+            "rot",
+            false,
+        );
         let p = db.casting_previews().unwrap();
         assert_eq!(p["persos"]["CH--0004"], "rot");
         assert!(p["persos"].get("CH--0004-rot01").is_none());
         assert_eq!(super::character_key("CH--0004-rot12"), "CH--0004");
-        assert_eq!(super::character_key("CH--0004-rotation"), "CH--0004-rotation");
+        assert_eq!(
+            super::character_key("CH--0004-rotation"),
+            "CH--0004-rotation"
+        );
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -1515,7 +1615,10 @@ mod controle_tests {
                 ("GET /history/", json!({})),
                 ("GET /queue HTTP/1.1", pending),
                 ("POST /queue HTTP/1.1", json!({})),
-                ("GET /queue HTTP/1.1", json!({"queue_running": [], "queue_pending": []})),
+                (
+                    "GET /queue HTTP/1.1",
+                    json!({"queue_running": [], "queue_pending": []}),
+                ),
                 ("GET /history/", json!({})),
             ];
             for (wanted, response) in expected {
@@ -1584,12 +1687,17 @@ mod controle_tests {
         let row = job_row(&db, &job);
         assert_eq!(row["state"], "failed");
         assert_eq!(row["error"]["type"], "submission_refused");
-        assert!(row["error"]["message"].as_str().unwrap().contains("failed validation"));
+        assert!(row["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("failed validation"));
 
         // Engine closed: the request never left.
         let (offline_job, offline_hash) = draft_job(&db);
         let closed = Comfy::loopback(1).unwrap();
-        assert!(db.submit_job(&offline_job, &offline_hash, true, true, &closed).is_err());
+        assert!(db
+            .submit_job(&offline_job, &offline_hash, true, true, &closed)
+            .is_err());
         assert_eq!(job_row(&db, &offline_job)["state"], "failed");
         // A failed trial is replayable and never holds its batch.
         assert!(db
@@ -1609,12 +1717,19 @@ mod controle_tests {
         let id = "lost-noprompt-1";
         forced_job(&db, &dir, "job-lost", "submission_unknown", "");
         db.connection
-            .execute("UPDATE generation_jobs SET comfy_prompt_id=NULL WHERE id='job-lost'", [])
+            .execute(
+                "UPDATE generation_jobs SET comfy_prompt_id=NULL WHERE id='job-lost'",
+                [],
+            )
             .unwrap();
         crate::saya::write_run(
             &db,
             id,
-            &manifest(id, "running", json!({"job":"job-lost","state":"submission_unknown"})),
+            &manifest(
+                id,
+                "running",
+                json!({"job":"job-lost","state":"submission_unknown"}),
+            ),
         )
         .unwrap();
         let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
@@ -1639,7 +1754,11 @@ mod controle_tests {
         let stopped = db.saya_stop(id, &client, &dir.join("results")).unwrap();
         server.join().unwrap();
         assert_eq!(stopped["state"], "stopped");
-        assert_eq!(stopped["stopPending"], json!(false), "nothing left to confirm");
+        assert_eq!(
+            stopped["stopPending"],
+            json!(false),
+            "nothing left to confirm"
+        );
         assert_eq!(job_row(&db, "job-lost")["state"], "cancelled");
         // The batch can be resumed: the cancelled trial gets a fresh draft.
         let resumed = db.casting_resume_batch(id).unwrap();
@@ -1658,16 +1777,25 @@ mod controle_tests {
         let id = "lost-queued-1";
         forced_job(&db, &dir, "job-lost", "submission_unknown", "");
         db.connection
-            .execute("UPDATE generation_jobs SET comfy_prompt_id=NULL WHERE id='job-lost'", [])
+            .execute(
+                "UPDATE generation_jobs SET comfy_prompt_id=NULL WHERE id='job-lost'",
+                [],
+            )
             .unwrap();
         crate::saya::write_run(
             &db,
             id,
-            &manifest(id, "running", json!({"job":"job-lost","state":"submission_unknown"})),
+            &manifest(
+                id,
+                "running",
+                json!({"job":"job-lost","state":"submission_unknown"}),
+            ),
         )
         .unwrap();
         let snapshot: Value = serde_json::from_str(
-            db.job_details("job-lost").unwrap()["requestJson"].as_str().unwrap(),
+            db.job_details("job-lost").unwrap()["requestJson"]
+                .as_str()
+                .unwrap(),
         )
         .unwrap();
         let prompt = uuid::Uuid::new_v4().to_string();
@@ -1725,7 +1853,10 @@ mod controle_tests {
             "outputs":{"n":{"images":[{"filename":"gone.png","subfolder":"","type":"output"}]}}});
         let server = std::thread::spawn(move || {
             for (wanted, response) in [
-                ("GET /queue HTTP/1.1", Some(json!({"queue_running": [], "queue_pending": []}))),
+                (
+                    "GET /queue HTTP/1.1",
+                    Some(json!({"queue_running": [], "queue_pending": []})),
+                ),
                 ("GET /history/", Some(history)),
                 ("GET /view?filename=gone.png", None),
             ] {
@@ -1742,14 +1873,19 @@ mod controle_tests {
                 }
             }
         });
-        db.sync_jobs(&client, &dir.join("results")).expect("one lost image is not a sync error");
+        db.sync_jobs(&client, &dir.join("results"))
+            .expect("one lost image is not a sync error");
         server.join().unwrap();
         let row = job_row(&db, "job-gone");
         assert_eq!(row["state"], "failed");
         assert_eq!(row["error"]["type"], "output_unavailable");
-        assert!(row["error"]["message"].as_str().unwrap().contains("gone.png"));
+        assert!(row["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("gone.png"));
         // Terminal: the next synchronization has nothing to ask the engine.
-        db.sync_jobs(&Comfy::loopback(1).unwrap(), &dir.join("results")).unwrap();
+        db.sync_jobs(&Comfy::loopback(1).unwrap(), &dir.join("results"))
+            .unwrap();
     }
 
     /// Regression (owner's data, 2026-10-22 and 2026-11-04): pass 3 failed three times with a
@@ -1783,8 +1919,17 @@ mod controle_tests {
         let expected = "Mémoire GPU insuffisante (OOM) : CUDA out of memory. Tried to allocate 300.00 MiB. (node 100055:100088)";
         assert_eq!(status["phases"]["3"]["error"], expected);
         assert_eq!(status["autoError"], format!("Passe 3 : {expected}"));
-        let row = db.casting_history().unwrap().into_iter().find(|r| r["run"] == id).unwrap();
-        assert_eq!(row["error"], format!("Passe 3 : {expected}"), "shown on the casting tile");
+        let row = db
+            .casting_history()
+            .unwrap()
+            .into_iter()
+            .find(|r| r["run"] == id)
+            .unwrap();
+        assert_eq!(
+            row["error"],
+            format!("Passe 3 : {expected}"),
+            "shown on the casting tile"
+        );
     }
 
     /// Resume never duplicates a phase ComfyUI still runs.
@@ -1802,17 +1947,26 @@ mod controle_tests {
         let client = Comfy::loopback(listener.local_addr().unwrap().port()).unwrap();
         let running = json!({"queue_running": [[0, prompt.clone(), {}, {}]], "queue_pending": []});
         let server = std::thread::spawn(move || {
-            for (wanted, response) in [("GET /queue HTTP/1.1", running), ("GET /history/", json!({}))] {
+            for (wanted, response) in [
+                ("GET /queue HTTP/1.1", running),
+                ("GET /history/", json!({})),
+            ] {
                 let (mut stream, _) = listener.accept().unwrap();
                 let (received, _) = request(&mut stream);
                 assert!(received.starts_with(wanted), "{received} ≁ {wanted}");
                 respond(&mut stream, response);
             }
         });
-        let error = db.saya_resume(id, &client, &dir.join("results")).unwrap_err().to_string();
+        let error = db
+            .saya_resume(id, &client, &dir.join("results"))
+            .unwrap_err()
+            .to_string();
         server.join().unwrap();
         assert!(error.contains("encore en cours"), "{error}");
-        assert_eq!(crate::saya::read_run(&db, id).unwrap()["phases"]["2"]["job"], "job-2");
+        assert_eq!(
+            crate::saya::read_run(&db, id).unwrap()["phases"]["2"]["job"],
+            "job-2"
+        );
     }
 
     /// ComfyUI restarted mid-pass: the prompt is gone from its queue and history, so the job
@@ -1854,14 +2008,26 @@ mod controle_tests {
             // `/object_info` for the rebuilt phase: the engine went away again.
             drop(listener);
         });
-        let error = db.saya_resume(id, &client, &dir.join("results")).unwrap_err();
+        let error = db
+            .saya_resume(id, &client, &dir.join("results"))
+            .unwrap_err();
         server.join().unwrap();
         assert!(!error.to_string().is_empty());
         let jobs = db.jobs().unwrap();
         let lost = jobs.iter().find(|j| j["id"] == "job-3").unwrap();
-        assert_eq!(lost["state"], "cancelled", "loss confirmed before any new submission");
-        assert_eq!(jobs.len(), 2, "no phase rebuilt without the engine catalogue");
-        assert_eq!(crate::saya::read_run(&db, id).unwrap()["phases"]["3"]["job"], "job-3");
+        assert_eq!(
+            lost["state"], "cancelled",
+            "loss confirmed before any new submission"
+        );
+        assert_eq!(
+            jobs.len(),
+            2,
+            "no phase rebuilt without the engine catalogue"
+        );
+        assert_eq!(
+            crate::saya::read_run(&db, id).unwrap()["phases"]["3"]["job"],
+            "job-3"
+        );
     }
 
     /// A restart while a phase is still owned by ComfyUI would run two attempts at once.
@@ -1885,7 +2051,10 @@ mod controle_tests {
             .to_string();
         assert!(error.contains("encore en cours"), "{error}");
         assert_eq!(db.jobs().unwrap().len(), 1, "no new phase-1 job prepared");
-        assert_eq!(crate::saya::read_run(&db, id).unwrap()["phases"]["2"]["job"], "job-2");
+        assert_eq!(
+            crate::saya::read_run(&db, id).unwrap()["phases"]["2"]["job"],
+            "job-2"
+        );
     }
 
     /// Regression (U1 smoke of 2026-10-26, "Source Saya absente"): `casting_tick`
@@ -2034,7 +2203,10 @@ mod controle_tests {
         let variants = db.variants(&sheet_id).unwrap();
         assert_eq!(variants.len(), 1);
         assert_eq!(variants[0]["name"], "Décor du casting");
-        assert_eq!(variants[0]["promptBlocks"]["BG"], json!("night club, neon signs"));
+        assert_eq!(
+            variants[0]["promptBlocks"]["BG"],
+            json!("night club, neon signs")
+        );
         assert!(variants[0]["promptBlocks"].get("ACTION").is_none());
         assert_eq!(sheets[0].image_ids, vec!["img-1".to_owned()]);
         // Re-saving of the SAME trial: the SAME sheet is attached (never a duplicate).
@@ -2043,7 +2215,11 @@ mod controle_tests {
             .unwrap();
         assert_eq!(still["characterId"], json!(sheet_id));
         assert_eq!(db.characters().unwrap().len(), 1);
-        assert_eq!(db.variants(&sheet_id).unwrap().len(), 1, "no duplicate variant");
+        assert_eq!(
+            db.variants(&sheet_id).unwrap().len(),
+            1,
+            "no duplicate variant"
+        );
     }
 
     #[test]
@@ -2051,10 +2227,19 @@ mod controle_tests {
         let p1 = "1futanari, solo, (long lavender hair:1.2), nude";
         let (a, note) = complete_anatomy(p1, "(bulge:1.25), (medium bulge:0.9)");
         assert!(a.starts_with("(medium penis:1.25), erect penis"), "{a}");
-        assert!(a.ends_with("purple pubic hair") && a.contains("(medium testicles:1.2)"), "{a}");
+        assert!(
+            a.ends_with("purple pubic hair") && a.contains("(medium testicles:1.2)"),
+            "{a}"
+        );
         assert!(note.unwrap().contains("renflement"));
-        let (a, note) = complete_anatomy("1futanari, short honey-blonde bob", "flat chastity cage, testicles");
-        assert!(a.starts_with("(small penis:1.25), cute_penis") && a.ends_with("blonde pubic hair"), "{a}");
+        let (a, note) = complete_anatomy(
+            "1futanari, short honey-blonde bob",
+            "flat chastity cage, testicles",
+        );
+        assert!(
+            a.starts_with("(small penis:1.25), cute_penis") && a.ends_with("blonde pubic hair"),
+            "{a}"
+        );
         assert!(note.unwrap().contains("cage"));
         let kept = "(tiny penis:1.25), flaccid penis, scrotum";
         assert_eq!(complete_anatomy(p1, kept), (kept.to_owned(), None));
@@ -2142,23 +2327,38 @@ mod controle_tests {
         assert!(shown(&db).is_empty(), "casting non validé : hors galerie");
         // ComfyUI is unreachable here: a queued finish simply stays queued.
         let offline = {
-            let port = TcpListener::bind(("127.0.0.1", 0)).unwrap().local_addr().unwrap().port();
+            let port = TcpListener::bind(("127.0.0.1", 0))
+                .unwrap()
+                .local_addr()
+                .unwrap()
+                .port();
             Comfy::loopback(port).unwrap()
         };
         // Multiple validation: final for the full workflow, pass 1 otherwise.
         let kept = db
-            .casting_publish(&["run-a-complet".into(), "run-b-passe-1".into()], &offline, &results)
+            .casting_publish(
+                &["run-a-complet".into(), "run-b-passe-1".into()],
+                &offline,
+                &results,
+            )
             .unwrap();
         assert_eq!(kept["published"], 2);
         // Keeping also queues the six passes of the pass-1-only trial, never of a finished one.
         assert_eq!(kept["finishQueued"], 1);
-        assert_eq!(crate::saya::read_run(&db, "run-b-passe-1").unwrap()["casting"]["finishQueued"], true);
-        assert_ne!(crate::saya::read_run(&db, "run-a-complet").unwrap()["casting"]["finishQueued"], true);
+        assert_eq!(
+            crate::saya::read_run(&db, "run-b-passe-1").unwrap()["casting"]["finishQueued"],
+            true
+        );
+        assert_ne!(
+            crate::saya::read_run(&db, "run-a-complet").unwrap()["casting"]["finishQueued"],
+            true
+        );
         let mut expected = vec![ids["a6"].clone(), ids["b1"].clone()];
         expected.sort();
         assert_eq!(shown(&db), expected);
         assert_eq!(
-            db.casting_publish(&["run-a-complet".into()], &offline, &results).unwrap()["published"],
+            db.casting_publish(&["run-a-complet".into()], &offline, &results)
+                .unwrap()["published"],
             0,
             "deuxième validation : aucun doublon"
         );

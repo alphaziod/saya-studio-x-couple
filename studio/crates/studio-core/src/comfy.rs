@@ -39,7 +39,9 @@ impl std::error::Error for EngineHttpError {}
 /// True when the engine certainly did not take the request: it was unreachable, or it answered
 /// with a client error (ComfyUI validates a prompt before queuing it and answers 400). A timeout,
 /// a dropped response or a server error stay uncertain.
-pub(crate) fn definitely_not_accepted(error: &(dyn std::error::Error + Send + Sync + 'static)) -> bool {
+pub(crate) fn definitely_not_accepted(
+    error: &(dyn std::error::Error + Send + Sync + 'static),
+) -> bool {
     error.downcast_ref::<EngineOffline>().is_some()
         || error
             .downcast_ref::<EngineHttpError>()
@@ -372,8 +374,11 @@ impl Comfy {
         response
             .take(MAX_OUTPUT_BYTES + 1)
             .read_to_end(&mut bytes)?;
-        validate_output(&bytes)
-            .map_err(|error| Box::new(OutputUnavailable(format!("Sortie « {file} » illisible : {error}"))))?;
+        validate_output(&bytes).map_err(|error| {
+            Box::new(OutputUnavailable(format!(
+                "Sortie « {file} » illisible : {error}"
+            )))
+        })?;
         Ok(bytes)
     }
 }
@@ -434,10 +439,16 @@ fn auxiliary_copy_is_redundant(snapshot: &Value, outputs: &Value, node: &str) ->
             .is_some_and(|class| AUXILIARY_IMAGE_CLASSES.contains(&class))
     };
     auxiliary(node)
-        && outputs.as_object().into_iter().flatten().any(|(other, output)| {
-            !auxiliary(other)
-                && output["images"].as_array().is_some_and(|images| !images.is_empty())
-        })
+        && outputs
+            .as_object()
+            .into_iter()
+            .flatten()
+            .any(|(other, output)| {
+                !auxiliary(other)
+                    && output["images"]
+                        .as_array()
+                        .is_some_and(|images| !images.is_empty())
+            })
 }
 
 /// Output kind recorded for a node class. Unlisted savers stay "unknown" (a real render).
@@ -477,7 +488,10 @@ pub(crate) fn failure_summary(error: &Value) -> Option<String> {
     } else {
         first
     };
-    if let Some(node) = source["node"].as_str().or_else(|| source["node_id"].as_str()) {
+    if let Some(node) = source["node"]
+        .as_str()
+        .or_else(|| source["node_id"].as_str())
+    {
         line.push_str(&format!(" (node {node})"));
     }
     Some(line)
@@ -756,7 +770,9 @@ impl Database {
                                 // are never downloaded when the pass saved its own image. The
                                 // review decision data stays on the job.
                                 if auxiliary_copy_is_redundant(&snapshot, &entry["outputs"], node) {
-                                    let kind = output_kind(snapshot["prompt"][node]["class_type"].as_str());
+                                    let kind = output_kind(
+                                        snapshot["prompt"][node]["class_type"].as_str(),
+                                    );
                                     let mut review = json!({"assetId":Value::Null,"source":image,"nodeId":node,
                                         "outputIndex":index,"kind":kind});
                                     if let Some(data) = review_by_node.get(node) {
@@ -875,7 +891,8 @@ impl Database {
                             } else {
                                 self.connection.query_row("SELECT a.id FROM assets a JOIN libraries l ON l.id=a.library_id WHERE l.root_path=?1 AND a.relative_path=?2",params![canonical.to_str(),name],|r|r.get(0))?
                             };
-                            let kind = output_kind(snapshot["prompt"][&node]["class_type"].as_str());
+                            let kind =
+                                output_kind(snapshot["prompt"][&node]["class_type"].as_str());
                             if placement.is_some_and(|p| p.error.is_none()) {
                                 if let Ok(kept) = self.asset_path(&asset) {
                                     delivered.push((descriptor.clone(), kept));
@@ -905,7 +922,9 @@ impl Database {
                         // only leaves an extra file, it never fails a finished render.
                         if let Some(output) = comfy_output.as_deref() {
                             for (descriptor, kept) in &delivered {
-                                if let Err(error) = self.remove_delivered_comfy_copy(output, descriptor, kept) {
+                                if let Err(error) =
+                                    self.remove_delivered_comfy_copy(output, descriptor, kept)
+                                {
                                     eprintln!("Copie ComfyUI conservée : {error}");
                                 }
                             }
@@ -1032,11 +1051,18 @@ mod tests {
         let snapshot = json!({"prompt":{
             "1":{"class_type":"DaSiWa_MetadataImageSaver"},
             "2":{"class_type":"SayaImageGenerationReview"}}});
-        let both = json!({"1":{"images":[{"filename":"a.png"}]},"2":{"images":[{"filename":"b.png"}]}});
+        let both =
+            json!({"1":{"images":[{"filename":"a.png"}]},"2":{"images":[{"filename":"b.png"}]}});
         assert!(auxiliary_copy_is_redundant(&snapshot, &both, "2"));
-        assert!(!auxiliary_copy_is_redundant(&snapshot, &both, "1"), "the saved image stays");
+        assert!(
+            !auxiliary_copy_is_redundant(&snapshot, &both, "1"),
+            "the saved image stays"
+        );
         let alone = json!({"2":{"images":[{"filename":"b.png"}]}});
-        assert!(!auxiliary_copy_is_redundant(&snapshot, &alone, "2"), "the job's only image stays");
+        assert!(
+            !auxiliary_copy_is_redundant(&snapshot, &alone, "2"),
+            "the job's only image stays"
+        );
         let no_image = json!({"1":{"images":[]},"2":{"images":[{"filename":"b.png"}]}});
         assert!(!auxiliary_copy_is_redundant(&snapshot, &no_image, "2"));
     }
@@ -1051,11 +1077,16 @@ mod tests {
             "100096":{"class_type":"DaSiWa_MetadataImageSaver"}}});
         let outputs = json!({"100055:12425":{"images":[{"filename":"mask.png","type":"temp"}]},
             "100096":{"images":[{"filename":"pass3.png"}]}});
-        assert!(auxiliary_copy_is_redundant(&snapshot, &outputs, "100055:12425"));
+        assert!(auxiliary_copy_is_redundant(
+            &snapshot,
+            &outputs,
+            "100055:12425"
+        ));
         assert!(!auxiliary_copy_is_redundant(&snapshot, &outputs, "100096"));
         // Two auxiliary images and no render: both stay, nothing is lost.
         let only_aux = json!({"prompt":{"1":{"class_type":"MaskPreview"},"2":{"class_type":"SayaImageGenerationReview"}}});
-        let aux_outputs = json!({"1":{"images":[{"filename":"m.png"}]},"2":{"images":[{"filename":"r.png"}]}});
+        let aux_outputs =
+            json!({"1":{"images":[{"filename":"m.png"}]},"2":{"images":[{"filename":"r.png"}]}});
         assert!(!auxiliary_copy_is_redundant(&only_aux, &aux_outputs, "1"));
         assert!(!auxiliary_copy_is_redundant(&only_aux, &aux_outputs, "2"));
         assert_eq!(output_kind(Some("MaskPreview")), "preview");
@@ -1079,11 +1110,15 @@ mod tests {
         assert_eq!(failure_summary(&history).unwrap(), "bad mask size (node 7)");
         // Studio message shape.
         assert_eq!(
-            failure_summary(&json!({"message":"Exécution terminée sans sortie image ni latent."})).unwrap(),
+            failure_summary(&json!({"message":"Exécution terminée sans sortie image ni latent."}))
+                .unwrap(),
             "Exécution terminée sans sortie image ni latent."
         );
         assert_eq!(failure_summary(&Value::Null), None);
-        assert_eq!(failure_summary(&json!({"status_str":"error","messages":[]})), None);
+        assert_eq!(
+            failure_summary(&json!({"status_str":"error","messages":[]})),
+            None
+        );
     }
 
     #[test]
@@ -1097,7 +1132,10 @@ mod tests {
             })
         };
         assert!(definitely_not_accepted(http(400).as_ref()));
-        assert!(!definitely_not_accepted(http(500).as_ref()), "a server error may follow queuing");
+        assert!(
+            !definitely_not_accepted(http(500).as_ref()),
+            "a server error may follow queuing"
+        );
         let other: Box<dyn std::error::Error + Send + Sync> = "timeout".into();
         assert!(!definitely_not_accepted(other.as_ref()));
     }
@@ -1111,11 +1149,17 @@ mod tests {
             {"assetId":"render","kind":"unknown","nodeId":"100096"}]);
         assert_eq!(representative_asset(&outputs), Some("render"));
         let preview_only = json!([{"assetId":"only","kind":"preview"}]);
-        assert_eq!(representative_asset(&preview_only), Some("only"), "a job's only image stays");
-        assert_eq!(representative_asset(&json!([{"assetId":null,"kind":"latent"}])), None);
+        assert_eq!(
+            representative_asset(&preview_only),
+            Some("only"),
+            "a job's only image stays"
+        );
+        assert_eq!(
+            representative_asset(&json!([{"assetId":null,"kind":"latent"}])),
+            None
+        );
         assert_eq!(representative_asset(&json!(null)), None);
     }
-
 
     #[test]
     fn closed_engine_reads_as_one_short_sentence() {

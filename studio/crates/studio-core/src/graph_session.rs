@@ -28,7 +28,10 @@ pub struct NodeMove {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum EditOp {
-    SetBypass { node: String, bypass: bool },
+    SetBypass {
+        node: String,
+        bypass: bool,
+    },
     Move {
         moves: Vec<NodeMove>,
     },
@@ -1425,17 +1428,40 @@ impl GraphSession {
             // are wired to its inputs of the same type at API export. Subgraph
             // nodes cannot be targeted: their ids are not those of the root.
             if self.is_scoped() {
-                return Err("Bypass disponible seulement pour les nodes du workflow principal".into());
+                return Err(
+                    "Bypass disponible seulement pour les nodes du workflow principal".into(),
+                );
             }
-            let source=self.ui_source.as_mut().ok_or("Bypass : ouvrir le workflow UI pour conserver ses connexions")?;
-            let raw=source.original["nodes"].as_array_mut().and_then(|nodes|nodes.iter_mut().find(|n|n["id"].as_str().map(str::to_owned).unwrap_or_else(||n["id"].to_string())==*node)).ok_or("Node absent du workflow")?;
-            raw["mode"]=json!(if *bypass {4}else{0});
+            let source = self
+                .ui_source
+                .as_mut()
+                .ok_or("Bypass : ouvrir le workflow UI pour conserver ses connexions")?;
+            let raw = source.original["nodes"]
+                .as_array_mut()
+                .and_then(|nodes| {
+                    nodes.iter_mut().find(|n| {
+                        n["id"]
+                            .as_str()
+                            .map(str::to_owned)
+                            .unwrap_or_else(|| n["id"].to_string())
+                            == *node
+                    })
+                })
+                .ok_or("Node absent du workflow")?;
+            raw["mode"] = json!(if *bypass { 4 } else { 0 });
             // Saya's split into phases re-reads this mode for tagged nodes.
-            if !raw["properties"].is_object(){raw["properties"]=json!({});}
-            raw["properties"]["saya_original_mode"]=raw["mode"].clone();
+            if !raw["properties"].is_object() {
+                raw["properties"] = json!({});
+            }
+            raw["properties"]["saya_original_mode"] = raw["mode"].clone();
             // Mark read by the passes of a Saya preset (saya_preset::overlay_widgets).
-            if *bypass {raw["properties"]["saya_bypass"]=json!(true);} else if let Some(p)=raw["properties"].as_object_mut(){p.remove("saya_bypass");}
-            self.undo_batches.clear();self.redo_batches.clear();
+            if *bypass {
+                raw["properties"]["saya_bypass"] = json!(true);
+            } else if let Some(p) = raw["properties"].as_object_mut() {
+                p.remove("saya_bypass");
+            }
+            self.undo_batches.clear();
+            self.redo_batches.clear();
             return Ok(());
         }
         if self.is_scoped() {

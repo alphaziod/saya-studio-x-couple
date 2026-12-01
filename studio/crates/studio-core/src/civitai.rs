@@ -45,7 +45,8 @@ pub fn resume(token: &str, job: &str) -> Result<Value> {
 }
 
 pub fn api_token() -> String {
-    let path = crate::paths::home_dir().ok()
+    let path = crate::paths::home_dir()
+        .ok()
         .map(|home| home.join(".config/civitai/token"));
     path.and_then(|p| std::fs::read_to_string(p).ok())
         .unwrap_or_default()

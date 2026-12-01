@@ -342,22 +342,39 @@ fn primitive_node_value_reaches_its_target_and_is_not_sent() {
     let inputs = nodes[sampler]["inputs"].as_array_mut().unwrap();
     inputs.push(json!({"name":"seed","type":"INT","link":link_id,"widget":{"name":"seed"}}));
     let slot = inputs.len() - 1;
-    nodes.push(json!({"id":primitive_id,"type":"PrimitiveNode","mode":0,"inputs":[],
+    nodes.push(
+        json!({"id":primitive_id,"type":"PrimitiveNode","mode":0,"inputs":[],
         "outputs":[{"name":"INT","type":"INT","links":[link_id],"widget":{"name":"seed"}}],
-        "widgets_values":[424242,"fixed"]}));
-    workflow["links"]
-        .as_array_mut()
-        .unwrap()
-        .push(json!([link_id, primitive_id, 0, sampler_id, slot, "INT"]));
+        "widgets_values":[424242,"fixed"]}),
+    );
+    workflow["links"].as_array_mut().unwrap().push(json!([
+        link_id,
+        primitive_id,
+        0,
+        sampler_id,
+        slot,
+        "INT"
+    ]));
     let info = json_file("object_info.json");
     let source = workflow.to_string();
     let report = check_workflow(&source, &info).unwrap();
     assert_eq!(report["complete"], true, "{report}");
     let converted = convert_ui(&source, Some(&info)).unwrap();
     let api = converted["api"].as_object().unwrap();
-    assert!(api.values().all(|n| n["class_type"] != "PrimitiveNode"), "virtual node never sent");
-    let seed = api.values().find(|n| n["class_type"] == "KSampler").unwrap()["inputs"]["seed"].clone();
-    assert_eq!(seed, json!(424242), "the primitive value wins over the saved widget");
+    assert!(
+        api.values().all(|n| n["class_type"] != "PrimitiveNode"),
+        "virtual node never sent"
+    );
+    let seed = api
+        .values()
+        .find(|n| n["class_type"] == "KSampler")
+        .unwrap()["inputs"]["seed"]
+        .clone();
+    assert_eq!(
+        seed,
+        json!(424242),
+        "the primitive value wins over the saved widget"
+    );
 }
 
 /// Notes and rgthree canvas helpers (bookmarks, labels, bypass/mute toggles) only exist in the
@@ -366,7 +383,14 @@ fn primitive_node_value_reaches_its_target_and_is_not_sent() {
 #[test]
 fn frontend_only_nodes_are_not_required() {
     let mut workflow: Value = serde_json::from_str(&read("simple-01.json")).unwrap();
-    let next = workflow["nodes"].as_array().unwrap().iter().filter_map(|n| n["id"].as_u64()).max().unwrap() + 1;
+    let next = workflow["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|n| n["id"].as_u64())
+        .max()
+        .unwrap()
+        + 1;
     let helpers = [
         "Note",
         "MarkdownNote",
@@ -388,6 +412,12 @@ fn frontend_only_nodes_are_not_required() {
     assert_eq!(report["complete"], true, "{report}");
     let api = convert_ui(&source, Some(&info)).unwrap()["api"].clone();
     for class in helpers {
-        assert!(api.as_object().unwrap().values().all(|n| n["class_type"] != class), "{class} sent");
+        assert!(
+            api.as_object()
+                .unwrap()
+                .values()
+                .all(|n| n["class_type"] != class),
+            "{class} sent"
+        );
     }
 }

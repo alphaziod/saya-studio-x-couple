@@ -13,7 +13,10 @@ fn helpers_follow_env_overrides() {
     std::env::set_var("HOME", &tmp);
     assert_eq!(paths::home_dir().unwrap(), tmp);
     assert_eq!(paths::comfyui_dir().unwrap(), tmp.join("AI/ComfyUI"));
-    assert_eq!(paths::engine_dir(), tmp.join("Documents/GROK BUILD/generez"));
+    assert_eq!(
+        paths::engine_dir(),
+        tmp.join("Documents/GROK BUILD/generez")
+    );
     assert_eq!(paths::pictures_dir().unwrap(), tmp.join("Pictures"));
     std::fs::create_dir_all(tmp.join("Images")).unwrap();
     assert_eq!(paths::pictures_dir().unwrap(), tmp.join("Images"));

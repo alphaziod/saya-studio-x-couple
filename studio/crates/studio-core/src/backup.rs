@@ -651,7 +651,13 @@ pub fn available_space(path: &Path) -> Option<u64> {
         return None;
     }
     let text = String::from_utf8_lossy(&out.stdout);
-    let kib: u64 = text.lines().nth(1)?.split_whitespace().nth(3)?.parse().ok()?;
+    let kib: u64 = text
+        .lines()
+        .nth(1)?
+        .split_whitespace()
+        .nth(3)?
+        .parse()
+        .ok()?;
     kib.checked_mul(1024)
 }
 

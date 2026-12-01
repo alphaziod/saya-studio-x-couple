@@ -3,9 +3,12 @@ use studio_core::workflow_ui_api::{convert_ui, prepare_api, save_api_revision};
 use studio_core::{graph_session::GraphSession, Database};
 
 fn comfy_dir() -> std::path::PathBuf {
-    std::env::var_os("SAYA_COMFYUI_DIR").map(Into::into).unwrap_or_else(|| {
-        std::path::PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join("AI/ComfyUI")
-    })
+    std::env::var_os("SAYA_COMFYUI_DIR")
+        .map(Into::into)
+        .unwrap_or_else(|| {
+            std::path::PathBuf::from(std::env::var_os("HOME").unwrap_or_default())
+                .join("AI/ComfyUI")
+        })
 }
 #[allow(dead_code)]
 fn real_workflow() -> std::path::PathBuf {
@@ -15,13 +18,18 @@ fn real_workflow() -> std::path::PathBuf {
 }
 #[allow(dead_code)]
 fn report_dir() -> std::path::PathBuf {
-    std::env::var_os("SAYA_REAL_REPORT_DIR").map(Into::into).unwrap_or_else(std::env::temp_dir)
+    std::env::var_os("SAYA_REAL_REPORT_DIR")
+        .map(Into::into)
+        .unwrap_or_else(std::env::temp_dir)
 }
 #[allow(dead_code)]
 fn skip_without_workflow() -> bool {
     let missing = !real_workflow().is_file();
     if missing {
-        eprintln!("skip: workflow introuvable ({}) ; régler SAYA_COMFYUI_DIR ou SAYA_REAL_UI_WORKFLOW", real_workflow().display());
+        eprintln!(
+            "skip: workflow introuvable ({}) ; régler SAYA_COMFYUI_DIR ou SAYA_REAL_UI_WORKFLOW",
+            real_workflow().display()
+        );
     }
     missing
 }

@@ -3,9 +3,12 @@
 use serde_json::{json, Value};
 
 fn comfy_dir() -> std::path::PathBuf {
-    std::env::var_os("SAYA_COMFYUI_DIR").map(Into::into).unwrap_or_else(|| {
-        std::path::PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join("AI/ComfyUI")
-    })
+    std::env::var_os("SAYA_COMFYUI_DIR")
+        .map(Into::into)
+        .unwrap_or_else(|| {
+            std::path::PathBuf::from(std::env::var_os("HOME").unwrap_or_default())
+                .join("AI/ComfyUI")
+        })
 }
 #[allow(dead_code)]
 fn real_workflow() -> std::path::PathBuf {
@@ -15,13 +18,18 @@ fn real_workflow() -> std::path::PathBuf {
 }
 #[allow(dead_code)]
 fn report_dir() -> std::path::PathBuf {
-    std::env::var_os("SAYA_REAL_REPORT_DIR").map(Into::into).unwrap_or_else(std::env::temp_dir)
+    std::env::var_os("SAYA_REAL_REPORT_DIR")
+        .map(Into::into)
+        .unwrap_or_else(std::env::temp_dir)
 }
 #[allow(dead_code)]
 fn skip_without_workflow() -> bool {
     let missing = !real_workflow().is_file();
     if missing {
-        eprintln!("skip: workflow introuvable ({}) ; régler SAYA_COMFYUI_DIR ou SAYA_REAL_UI_WORKFLOW", real_workflow().display());
+        eprintln!(
+            "skip: workflow introuvable ({}) ; régler SAYA_COMFYUI_DIR ou SAYA_REAL_UI_WORKFLOW",
+            real_workflow().display()
+        );
     }
     missing
 }
@@ -428,13 +436,14 @@ fn universal_preparation_injects_selected_lora_patch_and_reports_it() {
 #[test]
 #[ignore = "real local ComfyUI object_info; no submission"]
 fn saya_couple_real_object_info_preflight_and_universal_preparation() {
-    let info_path = std::env::var_os("SAYA_REAL_OBJECT_INFO").map(std::path::PathBuf::from).unwrap_or_else(|| report_dir().join("object_info.json"));
+    let info_path = std::env::var_os("SAYA_REAL_OBJECT_INFO")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| report_dir().join("object_info.json"));
     let Ok(info_text) = std::fs::read_to_string(info_path) else {
         return;
     };
     let info: Value = serde_json::from_str(&info_text).unwrap();
-    let source = std::fs::read_to_string(real_workflow())
-    .unwrap();
+    let source = std::fs::read_to_string(real_workflow()).unwrap();
     let converted = studio_core::workflow_ui_api::convert_ui(&source, Some(&info)).unwrap();
     assert_eq!(converted["report"]["complete"], true);
     studio_core::workflow::validate_graph(&converted["api"], &info).unwrap();
@@ -542,13 +551,14 @@ fn one_master_seed_is_applied_to_every_seed_input() {
 #[test]
 #[ignore = "reads local Saya workflow/object_info; no GPU submission"]
 fn saya_phase_apis_route_custom_nodes_and_review_gate() {
-    let info_path = std::env::var_os("SAYA_REAL_OBJECT_INFO").map(std::path::PathBuf::from).unwrap_or_else(|| report_dir().join("object_info.json"));
+    let info_path = std::env::var_os("SAYA_REAL_OBJECT_INFO")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| report_dir().join("object_info.json"));
     let Ok(info_text) = std::fs::read_to_string(info_path) else {
         return;
     };
     let info: Value = serde_json::from_str(&info_text).unwrap();
-    let source = std::fs::read_to_string(real_workflow())
-    .unwrap();
+    let source = std::fs::read_to_string(real_workflow()).unwrap();
     for phase in 1..=3 {
         let converted =
             studio_core::workflow_ui_api::convert_ui_phase(&source, Some(&info), phase).unwrap();

@@ -113,7 +113,9 @@ impl Database {
                 v
             };
             // Reads, then writes: a deferred transaction would fail on "database is locked".
-            let tx = self.connection.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+            let tx = self
+                .connection
+                .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
             for alias in aliases {
                 let mut relative = format!("./{kept_relative}");
                 while tx.query_row(

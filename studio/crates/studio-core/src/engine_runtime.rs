@@ -688,7 +688,14 @@ pub fn run_test_script(
     if selected.gpu_flag {
         args.push("--gpu".into());
     }
-    execute_script(cwd, id, crate::paths::python_program(), args, vec![], timeout)
+    execute_script(
+        cwd,
+        id,
+        crate::paths::python_program(),
+        args,
+        vec![],
+        timeout,
+    )
 }
 
 /// Runs ONE of the five real scripts from the engine directory `dir`, without a shell:
@@ -930,7 +937,11 @@ pub fn casting_subfamily(
         }
     }
     push_exclusions(&dir, &mut args, exclusions)?;
-    let bridge = ["--subfamily".to_owned(), family.to_owned(), subfamily.to_owned()];
+    let bridge = [
+        "--subfamily".to_owned(),
+        family.to_owned(),
+        subfamily.to_owned(),
+    ];
     run_engine_selected(
         &dir,
         &args,
@@ -944,7 +955,11 @@ pub fn casting_subfamily(
 /// One character on the engine's validated solo actions (`draw_poses`, the `--poses <ID>`
 /// script mode) as a pass-1 casting catalogue, through the bridge: nothing is submitted.
 /// `actions` keeps only those names; empty = every action the character can play.
-pub fn casting_character_actions(graine: u64, perso: &str, actions: &[String]) -> Result<DryRunOutcome> {
+pub fn casting_character_actions(
+    graine: u64,
+    perso: &str,
+    actions: &[String],
+) -> Result<DryRunOutcome> {
     casting_character_actions_in_with_timeout(
         &engine_dir(),
         graine,
@@ -1014,7 +1029,12 @@ pub fn casting_duo_in_with_timeout(
     if nombre == 0 || nombre > CASTING_MAX {
         return Err(format!("Nombre de duos invalide ({nombre})").into());
     }
-    let bridge = ["--duo".to_owned(), pair.to_owned(), graine.to_string(), nombre.to_string()];
+    let bridge = [
+        "--duo".to_owned(),
+        pair.to_owned(),
+        graine.to_string(),
+        nombre.to_string(),
+    ];
     run_engine_selected(dir, &[], CASTING_CATALOGUE, timeout, graine, Some(&bridge))
 }
 
@@ -1102,7 +1122,11 @@ fn run_engine_selected(
     .into_owned();
     let status = status?;
     if !status.success() {
-        return Err(format!("Échec du moteur (code {status}) : {}", tail_chars(&stderr, 4000)).into());
+        return Err(format!(
+            "Échec du moteur (code {status}) : {}",
+            tail_chars(&stderr, 4000)
+        )
+        .into());
     }
     if !catalogue.is_file() {
         return Err(format!(

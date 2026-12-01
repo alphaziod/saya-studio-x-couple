@@ -37,7 +37,11 @@ const IN_FLIGHT: [&str; 5] = [
 fn strings(value: &Value) -> Vec<String> {
     value
         .as_array()
-        .map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_owned)).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_str().map(str::to_owned))
+                .collect()
+        })
         .unwrap_or_default()
 }
 
@@ -233,7 +237,9 @@ impl Database {
         image: &Value,
         kept: &Path,
     ) -> Result<bool> {
-        let (Some(subfolder), Some(filename)) = (image["subfolder"].as_str(), image["filename"].as_str()) else {
+        let (Some(subfolder), Some(filename)) =
+            (image["subfolder"].as_str(), image["filename"].as_str())
+        else {
             return Ok(false);
         };
         let folder = Path::new(subfolder);
@@ -241,7 +247,9 @@ impl Database {
         let in_run_folder = image["type"] == "output"
             && plain(folder)
             && folder.components().any(|c| c.as_os_str() == "image")
-            && ["casting-tests", "saya-tests"].iter().any(|root| folder.starts_with(root));
+            && ["casting-tests", "saya-tests"]
+                .iter()
+                .any(|root| folder.starts_with(root));
         if !in_run_folder || !plain(Path::new(filename)) {
             return Ok(false);
         }
@@ -362,8 +370,10 @@ impl Database {
                 journal.join("\n") + "\n",
             )?;
         }
-        Ok(json!({"lineageFiles": lineage, "captureFiles": captures, "reviewCopies": reviews,
-                  "reviewLinked": linked, "bufferFiles": buffer, "comfyFiles": comfy, "errors": errors}))
+        Ok(
+            json!({"lineageFiles": lineage, "captureFiles": captures, "reviewCopies": reviews,
+                  "reviewLinked": linked, "bufferFiles": buffer, "comfyFiles": comfy, "errors": errors}),
+        )
     }
 }
 
@@ -372,7 +382,11 @@ impl Database {
 /// `root` must be a plain relative path that stays under `output`.
 fn clean_comfy_root(output: &Path, root: &str, journal: &mut Vec<String>) -> Result<usize> {
     let relative = Path::new(root);
-    if root.is_empty() || !relative.components().all(|c| matches!(c, Component::Normal(_))) {
+    if root.is_empty()
+        || !relative
+            .components()
+            .all(|c| matches!(c, Component::Normal(_)))
+    {
         return Err(format!("Racine de run refusée : {root}").into());
     }
     let dir = output.join(relative);
@@ -403,7 +417,9 @@ fn is_later_phase_file(name: &str) -> bool {
         return false;
     };
     // `phase_1_*` stays: it resumes the image. Studio owns the final in the capture root.
-    rest.chars().next().is_some_and(|c| ('2'..='6').contains(&c))
+    rest.chars()
+        .next()
+        .is_some_and(|c| ('2'..='6').contains(&c))
         && rest.chars().nth(1) == Some('_')
         && (name.ends_with(".png") || name.ends_with(".json"))
 }
@@ -457,7 +473,11 @@ mod tests {
                  INSERT INTO workflow_revisions(id,name,source_sha256,format,document_json) VALUES('wf','Test','h','comfy_api','{{}}');"
             ))
             .unwrap();
-        Bench { _dir: dir, db, captures }
+        Bench {
+            _dir: dir,
+            db,
+            captures,
+        }
     }
 
     /// One job with one synthetic image inside the capture root.
@@ -487,29 +507,56 @@ mod tests {
         let final_ = image(&b, "j-new6", "a-new6");
         // Another lineage with the SAME seed: never touched.
         let other = image(&b, "j-other1", "a-other1");
-        write_run(&b.db, "run-aaaa-0001", &json!({"id":"run-aaaa-0001","masterSeed":"7",
+        write_run(
+            &b.db,
+            "run-aaaa-0001",
+            &json!({"id":"run-aaaa-0001","masterSeed":"7",
             "phases":{"1":done("j-new1","a-new1")},
-            "retiredJobs":["j-old1","j-old6"],"retiredFinals":["j-old6"]})).unwrap();
-        write_run(&b.db, "run-bbbb-0001", &json!({"id":"run-bbbb-0001","masterSeed":"7",
-            "phases":{"1":done("j-other1","a-other1")}})).unwrap();
+            "retiredJobs":["j-old1","j-old6"],"retiredFinals":["j-old6"]}),
+        )
+        .unwrap();
+        write_run(
+            &b.db,
+            "run-bbbb-0001",
+            &json!({"id":"run-bbbb-0001","masterSeed":"7",
+            "phases":{"1":done("j-other1","a-other1")}}),
+        )
+        .unwrap();
         // Restart in progress: new phase 1 + old final coexist, the old phase 1 goes.
         b.db.compact_lineage("run-aaaa-0001").unwrap();
         assert!(!old_p1.exists(), "rule 1: older phase 1 deleted");
-        assert!(old_final.exists(), "rule 3: old final kept while the retry runs");
+        assert!(
+            old_final.exists(),
+            "rule 3: old final kept while the retry runs"
+        );
         assert!(p1.exists());
         // The retry validates phase 6: one image left, the new final.
-        write_run(&b.db, "run-aaaa-0001", &json!({"id":"run-aaaa-0001","masterSeed":"7",
+        write_run(
+            &b.db,
+            "run-aaaa-0001",
+            &json!({"id":"run-aaaa-0001","masterSeed":"7",
             "phases":{"1":done("j-new1","a-new1"),"6":done("j-new6","a-new6")},
             "retiredJobs":["j-old1","j-old6"],"retiredFinals":["j-old6"],
-            "compactedJobs":["j-old1"]})).unwrap();
+            "compactedJobs":["j-old1"]}),
+        )
+        .unwrap();
         b.db.compact_lineage("run-aaaa-0001").unwrap();
         assert!(!old_final.exists(), "rule 2: older final deleted");
         assert!(!p1.exists(), "rule 3: phase 1 replaced by the final");
         assert!(final_.exists(), "the validated final stays");
         assert!(other.exists(), "same seed, other lineage: untouched");
-        let removed: i64 = b.db.connection.query_row(
-            "SELECT count(*) FROM assets WHERE catalog_removed=1", [], |r| r.get(0)).unwrap();
-        assert_eq!(removed, 3, "rows kept for provenance but out of the gallery");
+        let removed: i64 =
+            b.db.connection
+                .query_row(
+                    "SELECT count(*) FROM assets WHERE catalog_removed=1",
+                    [],
+                    |r| r.get(0),
+                )
+                .unwrap();
+        assert_eq!(
+            removed, 3,
+            "rows kept for provenance but out of the gallery"
+        );
     }
 
     #[test]
@@ -518,13 +565,25 @@ mod tests {
         let fav = image(&b, "j-fav1", "a-fav1");
         let shared = image(&b, "j-sh1", "a-sh1");
         image(&b, "j-f6", "a-f6");
-        b.db.connection.execute("UPDATE assets SET favorite=1 WHERE id='a-fav1'", []).unwrap();
-        write_run(&b.db, "run-cccc-0001", &json!({"id":"run-cccc-0001",
+        b.db.connection
+            .execute("UPDATE assets SET favorite=1 WHERE id='a-fav1'", [])
+            .unwrap();
+        write_run(
+            &b.db,
+            "run-cccc-0001",
+            &json!({"id":"run-cccc-0001",
             "phases":{"1":done("j-fav1","a-fav1"),"6":done("j-f6","a-f6")},
-            "retiredJobs":["j-sh1"]})).unwrap();
+            "retiredJobs":["j-sh1"]}),
+        )
+        .unwrap();
         // Delivery dedup made another run show the same asset.
-        write_run(&b.db, "run-dddd-0001", &json!({"id":"run-dddd-0001",
-            "phases":{"1":done("j-x","a-sh1")}})).unwrap();
+        write_run(
+            &b.db,
+            "run-dddd-0001",
+            &json!({"id":"run-dddd-0001",
+            "phases":{"1":done("j-x","a-sh1")}}),
+        )
+        .unwrap();
         b.db.compact_lineage("run-cccc-0001").unwrap();
         assert!(fav.exists(), "favourite never deleted");
         assert!(shared.exists(), "asset shown by another run never deleted");
@@ -547,24 +606,58 @@ mod tests {
 
         let copy = place(run, "a.png", b"render");
         let state = place("casting-tests/1/2", "phase_1_base.candidate.png", b"render");
-        assert!(b.db.remove_delivered_comfy_copy(&output, &image(run, "a.png", "output"), &kept).unwrap());
+        assert!(b
+            .db
+            .remove_delivered_comfy_copy(&output, &image(run, "a.png", "output"), &kept)
+            .unwrap());
         assert!(!copy.exists(), "the delivered copy is gone");
         assert!(!output.join(run).exists(), "its dated folder too");
-        assert!(output.join("casting-tests/1/2/image").is_dir(), "image/ stays for the nodes");
+        assert!(
+            output.join("casting-tests/1/2/image").is_dir(),
+            "image/ stays for the nodes"
+        );
         assert!(state.exists(), "the phase state a resume needs stays");
         let journal = std::fs::read_to_string(
-            b.db.pass_state_root().unwrap().join("preview-cleanup/delivered-comfy-copies.log")).unwrap();
+            b.db.pass_state_root()
+                .unwrap()
+                .join("preview-cleanup/delivered-comfy-copies.log"),
+        )
+        .unwrap();
         assert!(journal.contains("a.png"), "journaled");
 
         let refused = [
-            (place(run, "other.png", b"different"), image(run, "other.png", "output")),
-            (place("image/2026-11-06", "mine.png", b"render"), image("image/2026-11-06", "mine.png", "output")),
-            (place("casting-tests/1/2", "phase_1_base.png", b"render"), image("casting-tests/1/2", "phase_1_base.png", "output")),
-            (place(run, "temp.png", b"render"), image(run, "temp.png", "temp")),
-            (place(run, "up.png", b"render"), image("casting-tests/../casting-tests/1/2/image/2026-11-06", "up.png", "output")),
+            (
+                place(run, "other.png", b"different"),
+                image(run, "other.png", "output"),
+            ),
+            (
+                place("image/2026-11-06", "mine.png", b"render"),
+                image("image/2026-11-06", "mine.png", "output"),
+            ),
+            (
+                place("casting-tests/1/2", "phase_1_base.png", b"render"),
+                image("casting-tests/1/2", "phase_1_base.png", "output"),
+            ),
+            (
+                place(run, "temp.png", b"render"),
+                image(run, "temp.png", "temp"),
+            ),
+            (
+                place(run, "up.png", b"render"),
+                image(
+                    "casting-tests/../casting-tests/1/2/image/2026-11-06",
+                    "up.png",
+                    "output",
+                ),
+            ),
         ];
         for (path, descriptor) in &refused {
-            assert!(!b.db.remove_delivered_comfy_copy(&output, descriptor, &kept).unwrap(), "{descriptor}");
+            assert!(
+                !b.db
+                    .remove_delivered_comfy_copy(&output, descriptor, &kept)
+                    .unwrap(),
+                "{descriptor}"
+            );
             assert!(path.exists(), "{descriptor}");
         }
     }
@@ -588,18 +681,39 @@ mod tests {
         )).unwrap();
         let replaced = image(&b, "j-gone", "a-gone");
         image(&b, "j-new", "a-new");
-        write_run(&b.db, "run-hhhh-0001", &json!({"id":"run-hhhh-0001",
-            "phases":{"1":done("j-new","a-new")},"retiredJobs":["j-old","j-gone"]})).unwrap();
+        write_run(
+            &b.db,
+            "run-hhhh-0001",
+            &json!({"id":"run-hhhh-0001",
+            "phases":{"1":done("j-new","a-new")},"retiredJobs":["j-old","j-gone"]}),
+        )
+        .unwrap();
         b.db.compact_lineage("run-hhhh-0001").unwrap();
         assert!(mine.exists(), "user file untouched");
-        let (removed, availability): (i64, String) = b.db.connection.query_row(
-            "SELECT catalog_removed,availability FROM assets WHERE id='a-mine'", [],
-            |r| Ok((r.get(0)?, r.get(1)?))).unwrap();
-        assert_eq!((removed, availability.as_str()), (0, "present"), "still in the gallery");
+        let (removed, availability): (i64, String) =
+            b.db.connection
+                .query_row(
+                    "SELECT catalog_removed,availability FROM assets WHERE id='a-mine'",
+                    [],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .unwrap();
+        assert_eq!(
+            (removed, availability.as_str()),
+            (0, "present"),
+            "still in the gallery"
+        );
         assert!(!replaced.exists(), "Studio's own replaced image is erased");
         let journal = std::fs::read_to_string(
-            b.db.pass_state_root().unwrap().join("preview-cleanup/removed-assets.log")).unwrap();
-        assert!(journal.contains("a-gone.png"), "erased file journaled: {journal}");
+            b.db.pass_state_root()
+                .unwrap()
+                .join("preview-cleanup/removed-assets.log"),
+        )
+        .unwrap();
+        assert!(
+            journal.contains("a-gone.png"),
+            "erased file journaled: {journal}"
+        );
         assert!(!journal.contains("mine.png"));
     }
 
@@ -609,8 +723,14 @@ mod tests {
         let comfy = b._dir.join("comfy-output");
         let root = comfy.join("saya-tests/ui-run");
         std::fs::create_dir_all(root.join("image/2026-10-29")).unwrap();
-        for name in ["phase_1_base.png", "phase_1_base.json", "phase_3_refiner.png",
-                     "phase_5_detailers.json", "phase_6_final.png", "notes.txt"] {
+        for name in [
+            "phase_1_base.png",
+            "phase_1_base.json",
+            "phase_3_refiner.png",
+            "phase_5_detailers.json",
+            "phase_6_final.png",
+            "notes.txt",
+        ] {
             std::fs::write(root.join(name), b"x").unwrap();
         }
         std::fs::write(root.join("image/2026-10-29/copy.png"), b"x").unwrap();
@@ -623,24 +743,51 @@ mod tests {
         b.db.connection.execute_batch(
             "INSERT INTO assets(id,library_id,relative_path,availability) VALUES('a1r','lib','a1-review.png','present');
              UPDATE generation_jobs SET outputs_json='[{\"assetId\":\"a1\",\"kind\":\"unknown\",\"nodeId\":\"9\"},{\"assetId\":\"a1r\",\"kind\":\"review\",\"nodeId\":\"54\",\"outputIndex\":0}]' WHERE id='j1';").unwrap();
-        let results = b.db.pass_state_root().unwrap().parent().unwrap().join("results");
+        let results =
+            b.db.pass_state_root()
+                .unwrap()
+                .parent()
+                .unwrap()
+                .join("results");
         std::fs::create_dir_all(&results).unwrap();
         std::fs::write(results.join("j3-node-0.latent"), b"x").unwrap();
         std::fs::write(results.join("j1-node-0.latent"), b"x").unwrap();
-        write_run(&b.db, "run-eeee-0001", &json!({"id":"run-eeee-0001","isolatedRoot":"saya-tests/ui-run",
-            "phases":{"1":done("j1","a1"),"3":done("j3","a3"),"6":done("j6","a6")}})).unwrap();
+        write_run(
+            &b.db,
+            "run-eeee-0001",
+            &json!({"id":"run-eeee-0001","isolatedRoot":"saya-tests/ui-run",
+            "phases":{"1":done("j1","a1"),"3":done("j3","a3"),"6":done("j6","a6")}}),
+        )
+        .unwrap();
         // A running run and a hostile root are left alone.
         let running = comfy.join("saya-tests/ui-live");
         std::fs::create_dir_all(&running).unwrap();
         std::fs::write(running.join("phase_2_hires.png"), b"x").unwrap();
-        write_run(&b.db, "run-ffff-0001", &json!({"id":"run-ffff-0001","isolatedRoot":"saya-tests/ui-live",
-            "phases":{"1":done("j1","a1"),"2":{"job":"j-live","state":"running"}}})).unwrap();
-        write_run(&b.db, "run-gggg-0001", &json!({"id":"run-gggg-0001","isolatedRoot":"../outside",
-            "phases":{"6":done("j6","a6")}})).unwrap();
+        write_run(
+            &b.db,
+            "run-ffff-0001",
+            &json!({"id":"run-ffff-0001","isolatedRoot":"saya-tests/ui-live",
+            "phases":{"1":done("j1","a1"),"2":{"job":"j-live","state":"running"}}}),
+        )
+        .unwrap();
+        write_run(
+            &b.db,
+            "run-gggg-0001",
+            &json!({"id":"run-gggg-0001","isolatedRoot":"../outside",
+            "phases":{"6":done("j6","a6")}}),
+        )
+        .unwrap();
         let report = b.db.cleanup_previews(Some(&comfy)).unwrap();
-        assert!(root.join("phase_1_base.png").exists() && root.join("phase_1_base.json").exists(),
-            "phase-1 state kept for resuming");
-        for gone in ["phase_3_refiner.png", "phase_5_detailers.json", "phase_6_final.png", "image"] {
+        assert!(
+            root.join("phase_1_base.png").exists() && root.join("phase_1_base.json").exists(),
+            "phase-1 state kept for resuming"
+        );
+        for gone in [
+            "phase_3_refiner.png",
+            "phase_5_detailers.json",
+            "phase_6_final.png",
+            "image",
+        ] {
             assert!(!root.join(gone).exists(), "{gone} deleted");
         }
         assert!(root.join("notes.txt").exists(), "unknown files untouched");
@@ -648,16 +795,32 @@ mod tests {
         assert!(!review.exists(), "review-gate copy deleted: {report}");
         assert_eq!(report["reviewLinked"], 1);
         assert!(!results.join("j3-node-0.latent").exists());
-        assert!(results.join("j1-node-0.latent").exists(), "phase-1 latent kept");
-        assert!(running.join("phase_2_hires.png").exists(), "running run untouched");
-        assert_eq!(report["errors"].as_array().unwrap().len(), 1, "hostile root reported: {report}");
-        assert!(Path::new(&b.db.pass_state_root().unwrap().join("preview-cleanup")).is_dir(), "journal written");
+        assert!(
+            results.join("j1-node-0.latent").exists(),
+            "phase-1 latent kept"
+        );
+        assert!(
+            running.join("phase_2_hires.png").exists(),
+            "running run untouched"
+        );
+        assert_eq!(
+            report["errors"].as_array().unwrap().len(),
+            1,
+            "hostile root reported: {report}"
+        );
+        assert!(
+            Path::new(&b.db.pass_state_root().unwrap().join("preview-cleanup")).is_dir(),
+            "journal written"
+        );
     }
 }
 
 #[cfg(test)]
 mod step_tests {
-    use crate::{saya::{read_run, write_run}, Database};
+    use crate::{
+        saya::{read_run, write_run},
+        Database,
+    };
     use serde_json::json;
 
     #[test]
@@ -673,7 +836,10 @@ mod step_tests {
         }
         db.casting_batch_step(&ids).unwrap();
         assert_eq!(read_run(&db, &ids[0]).unwrap()["casting"]["released"], true);
-        assert_eq!(read_run(&db, &ids[1]).unwrap()["casting"]["released"], false);
+        assert_eq!(
+            read_run(&db, &ids[1]).unwrap()["casting"]["released"],
+            false
+        );
         // The first trial is being generated: Next releases index 1, then index 2.
         let mut first = read_run(&db, &ids[0]).unwrap();
         first["phases"]["1"]["state"] = json!("running");

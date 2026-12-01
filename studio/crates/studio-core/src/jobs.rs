@@ -171,7 +171,9 @@ impl Database {
             // Older engines ignore prompt_id and interrupt globally. Qualify versions explicitly.
             let stats = client.get("/system_stats")?;
             if !targeted_interrupt_supported(
-                stats.pointer("/system/comfyui_version").and_then(Value::as_str),
+                stats
+                    .pointer("/system/comfyui_version")
+                    .and_then(Value::as_str),
             ) {
                 return Err(
                     "Interruption ciblée non qualifiée pour cette version ComfyUI ; action refusée"
@@ -260,7 +262,14 @@ mod interrupt_version_tests {
 
     #[test]
     fn audited_and_newer_releases_allow_targeted_interrupt() {
-        for version in ["0.34.0", "v0.34.0", "0.34.1", "0.35.0", "1.0.0", "0.36.2-rc1"] {
+        for version in [
+            "0.34.0",
+            "v0.34.0",
+            "0.34.1",
+            "0.35.0",
+            "1.0.0",
+            "0.36.2-rc1",
+        ] {
             assert!(targeted_interrupt_supported(Some(version)), "{version}");
         }
     }

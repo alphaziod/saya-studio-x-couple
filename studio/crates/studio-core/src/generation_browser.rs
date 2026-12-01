@@ -82,11 +82,14 @@ pub fn output_dir_from_argv(argv: &[String]) -> Option<PathBuf> {
     if let Some(value) = explicit {
         return Some(PathBuf::from(value));
     }
-    let main = argv
-        .iter()
-        .find(|arg| Path::new(arg.as_str()).file_name().is_some_and(|name| name == "main.py"))?;
+    let main = argv.iter().find(|arg| {
+        Path::new(arg.as_str())
+            .file_name()
+            .is_some_and(|name| name == "main.py")
+    })?;
     let main = Path::new(main);
-    main.is_absolute().then(|| main.parent().map(|dir| dir.join("output")))?
+    main.is_absolute()
+        .then(|| main.parent().map(|dir| dir.join("output")))?
 }
 
 /// Pure resolution order: env, then user preference, then running ComfyUI, then the
@@ -98,7 +101,10 @@ pub fn resolve_output_dir(
     running_argv: Option<&[String]>,
     default_dir: Option<&Path>,
 ) -> OutputResolution {
-    let found = |path: PathBuf, source| OutputResolution { path: Some(path), source };
+    let found = |path: PathBuf, source| OutputResolution {
+        path: Some(path),
+        source,
+    };
     if let Some(value) = env.filter(|value| !value.is_empty()) {
         return found(PathBuf::from(value), OutputSource::Env);
     }
@@ -114,14 +120,19 @@ pub fn resolve_output_dir(
     if let Some(path) = default_dir.filter(|path| path.is_dir()) {
         return found(path.to_path_buf(), OutputSource::Default);
     }
-    OutputResolution { path: None, source: OutputSource::None }
+    OutputResolution {
+        path: None,
+        source: OutputSource::None,
+    }
 }
 
 static PREFERRED_OUTPUT: Mutex<Option<String>> = Mutex::new(None);
 static RUNNING_ARGV: Mutex<Option<Vec<String>>> = Mutex::new(None);
 
 fn locked<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    mutex
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 /// Remembers the `comfyOutputDir` preference for [`comfy_output_resolution`] ('' = automatic).
@@ -141,7 +152,10 @@ pub fn refresh_running_argv(port: u16) {
     .ok()
     .and_then(|stats| {
         stats["system"]["argv"].as_array().map(|items| {
-            items.iter().filter_map(|item| item.as_str().map(str::to_owned)).collect::<Vec<_>>()
+            items
+                .iter()
+                .filter_map(|item| item.as_str().map(str::to_owned))
+                .collect::<Vec<_>>()
         })
     });
     *locked(&RUNNING_ARGV) = argv;
@@ -152,8 +166,15 @@ pub fn comfy_output_resolution() -> OutputResolution {
     let env = std::env::var_os("SAYA_COMFY_OUTPUT_DIR").map(|v| v.to_string_lossy().into_owned());
     let preference = locked(&PREFERRED_OUTPUT).clone();
     let argv = locked(&RUNNING_ARGV).clone();
-    let default_dir = crate::paths::comfyui_dir().ok().map(|dir| dir.join("output"));
-    resolve_output_dir(env.as_deref(), preference.as_deref(), argv.as_deref(), default_dir.as_deref())
+    let default_dir = crate::paths::comfyui_dir()
+        .ok()
+        .map(|dir| dir.join("output"));
+    resolve_output_dir(
+        env.as_deref(),
+        preference.as_deref(),
+        argv.as_deref(),
+        default_dir.as_deref(),
+    )
 }
 
 /// ComfyUI output folder, never hard-coded; `None` when no source yields one.
@@ -360,8 +381,7 @@ fn folder_catalogue(folder: &Path, root: &Path) -> Vec<CatalogueEntry> {
                 .ok()
                 .and_then(|v| v.as_array().cloned())
                 .map(|list| {
-                    list
-                        .iter()
+                    list.iter()
                         .filter_map(|e| {
                             Some(CatalogueEntry {
                                 stem: e.get("stem")?.as_str()?.to_string(),
@@ -586,7 +606,12 @@ pub fn list_roots(racines: &[Root]) -> Result<Value> {
 /// `gallery::asset_path`) — impossible to read outside the browser roots,
 /// and only PNGs are. The rendering goes through the app's thumbnail
 /// cache (`gallery::image_data`), never written into a listed folder.
-pub fn read_image(file_path: &Path, racines: &[Root], cache: &Path, apercu: bool) -> Result<String> {
+pub fn read_image(
+    file_path: &Path,
+    racines: &[Root],
+    cache: &Path,
+    apercu: bool,
+) -> Result<String> {
     let file = file_path.canonicalize()?;
     if file.extension().and_then(|e| e.to_str()) != Some("png") {
         return Err("Seules les images PNG du navigateur sont lisibles".into());
@@ -610,14 +635,32 @@ mod tests {
 
     #[test]
     fn argv_with_and_without_output_directory() {
-        let explicit = args(&["/c/main.py", "--output-directory", "/data/out", "--port", "1"]);
-        assert_eq!(output_dir_from_argv(&explicit), Some(PathBuf::from("/data/out")));
+        let explicit = args(&[
+            "/c/main.py",
+            "--output-directory",
+            "/data/out",
+            "--port",
+            "1",
+        ]);
+        assert_eq!(
+            output_dir_from_argv(&explicit),
+            Some(PathBuf::from("/data/out"))
+        );
         let equals = args(&["/c/main.py", "--output-directory=/data/eq"]);
-        assert_eq!(output_dir_from_argv(&equals), Some(PathBuf::from("/data/eq")));
+        assert_eq!(
+            output_dir_from_argv(&equals),
+            Some(PathBuf::from("/data/eq"))
+        );
         let plain = args(&["/c/main.py", "--listen"]);
-        assert_eq!(output_dir_from_argv(&plain), Some(PathBuf::from("/c/output")));
+        assert_eq!(
+            output_dir_from_argv(&plain),
+            Some(PathBuf::from("/c/output"))
+        );
         let found_later = args(&["python", "/c/main.py"]);
-        assert_eq!(output_dir_from_argv(&found_later), Some(PathBuf::from("/c/output")));
+        assert_eq!(
+            output_dir_from_argv(&found_later),
+            Some(PathBuf::from("/c/output"))
+        );
         assert_eq!(output_dir_from_argv(&args(&["main.py"])), None);
         assert_eq!(output_dir_from_argv(&args(&["other.py"])), None);
     }
@@ -636,23 +679,42 @@ mod tests {
         let explicit = args(&["main.py", "--output-directory", &pref_s]);
 
         let r = resolve_output_dir(Some("/env/x"), Some(&pref_s), Some(&argv), Some(&default));
-        assert_eq!((r.source, r.path), (OutputSource::Env, Some(PathBuf::from("/env/x"))));
+        assert_eq!(
+            (r.source, r.path),
+            (OutputSource::Env, Some(PathBuf::from("/env/x")))
+        );
         let r = resolve_output_dir(Some(""), Some(&pref_s), Some(&argv), Some(&default));
-        assert_eq!((r.source, r.path), (OutputSource::Setting, Some(pref.clone())));
+        assert_eq!(
+            (r.source, r.path),
+            (OutputSource::Setting, Some(pref.clone()))
+        );
         // Invalid preferences are ignored: relative, missing, empty.
         for bad in ["relative/dir", "/definitely/missing/dir", ""] {
             let r = resolve_output_dir(None, Some(bad), Some(&argv), Some(&default));
-            assert_eq!((r.source, r.path), (OutputSource::Running, Some(run.clone())), "{bad}");
+            assert_eq!(
+                (r.source, r.path),
+                (OutputSource::Running, Some(run.clone())),
+                "{bad}"
+            );
         }
         let r = resolve_output_dir(None, None, Some(&explicit), Some(&default));
-        assert_eq!((r.source, r.path), (OutputSource::Running, Some(pref.clone())));
+        assert_eq!(
+            (r.source, r.path),
+            (OutputSource::Running, Some(pref.clone()))
+        );
         // Running ComfyUI pointing at a missing folder falls through to the default.
         let ghost = args(&["/missing/main.py"]);
         let r = resolve_output_dir(None, None, Some(&ghost), Some(&default));
-        assert_eq!((r.source, r.path), (OutputSource::Default, Some(default.clone())));
+        assert_eq!(
+            (r.source, r.path),
+            (OutputSource::Default, Some(default.clone()))
+        );
         let r = resolve_output_dir(None, None, None, Some(&tmp.path().join("nope")));
         assert_eq!((r.source, r.path), (OutputSource::None, None));
-        assert_eq!(resolve_output_dir(None, None, None, None).source, OutputSource::None);
+        assert_eq!(
+            resolve_output_dir(None, None, None, None).source,
+            OutputSource::None
+        );
     }
     use super::*;
     use std::io::Write;
@@ -684,9 +746,7 @@ mod tests {
         encoder.set_color(png::ColorType::Rgb);
         encoder.set_depth(png::BitDepth::Eight);
         for (mot, text) in chunks {
-            encoder
-                .add_text_chunk((*mot).into(), text.clone())
-                .unwrap();
+            encoder.add_text_chunk((*mot).into(), text.clone()).unwrap();
         }
         encoder
             .write_header()
@@ -702,8 +762,7 @@ mod tests {
             .append(true)
             .open(file_path)
             .unwrap();
-        file
-            .set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(seconds))
+        file.set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(seconds))
             .unwrap();
         let _ = file.write(&[]);
     }

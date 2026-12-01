@@ -174,8 +174,15 @@ pub fn resources(prompt: &Value) -> (Vec<String>, Vec<String>) {
 pub fn saya_role(text: &Value) -> Option<(&'static str, u32)> {
     if let Some(chunk) = text.get("saya_role").filter(|c| c.is_object()) {
         let phase = u32::try_from(chunk["phase"].as_u64()?).ok()?;
-        let total = chunk["total"].as_u64().and_then(|t| u32::try_from(t).ok()).unwrap_or(6);
-        let role = if chunk["role"] == "final" || phase >= total { "final" } else { "pull" };
+        let total = chunk["total"]
+            .as_u64()
+            .and_then(|t| u32::try_from(t).ok())
+            .unwrap_or(6);
+        let role = if chunk["role"] == "final" || phase >= total {
+            "final"
+        } else {
+            "pull"
+        };
         return Some((role, phase));
     }
     let prompt = text.get("prompt")?.as_object()?;
@@ -193,7 +200,11 @@ pub fn saya_role(text: &Value) -> Option<(&'static str, u32)> {
                 .ok()
         })
         .max()?;
-    Some(if phase >= 6 { ("final", phase) } else { ("pull", phase) })
+    Some(if phase >= 6 {
+        ("final", phase)
+    } else {
+        ("pull", phase)
+    })
 }
 
 pub fn metadata(path: &Path) -> Result<Metadata> {
@@ -828,7 +839,8 @@ impl Database {
         let mut hidden = Vec::new();
         for run in self.saya_runs()? {
             let phase_done = |phase: &str| {
-                run["phases"][phase]["state"] == "succeeded" && run["phases"][phase]["asset"].is_string()
+                run["phases"][phase]["state"] == "succeeded"
+                    && run["phases"][phase]["asset"].is_string()
             };
             // A superseded final stays visible until the new attempt validates phase 6.
             let new_final = phase_done("6");
@@ -859,9 +871,9 @@ impl Database {
                 }
             }
         }
-            clause.push_str(" AND NOT EXISTS (SELECT 1 FROM job_outputs jo WHERE jo.asset_id=a.id AND jo.job_id IN (SELECT value FROM json_each(?)))");
-            // A preview copy (Saya review gate) is hidden when its job also saved a real image.
-            clause.push_str(" AND NOT EXISTS (SELECT 1 FROM job_outputs jo WHERE jo.asset_id=a.id AND jo.output_kind='preview' AND EXISTS (SELECT 1 FROM job_outputs j2 WHERE j2.job_id=jo.job_id AND j2.output_kind<>'preview'))");
+        clause.push_str(" AND NOT EXISTS (SELECT 1 FROM job_outputs jo WHERE jo.asset_id=a.id AND jo.job_id IN (SELECT value FROM json_each(?)))");
+        // A preview copy (Saya review gate) is hidden when its job also saved a real image.
+        clause.push_str(" AND NOT EXISTS (SELECT 1 FROM job_outputs jo WHERE jo.asset_id=a.id AND jo.output_kind='preview' AND EXISTS (SELECT 1 FROM job_outputs j2 WHERE j2.job_id=jo.job_id AND j2.output_kind<>'preview'))");
         values.push(serde_json::to_string(&hidden)?.into());
         Ok((clause, values))
     }
@@ -973,7 +985,9 @@ impl Database {
         }
     }
     pub fn annotate_asset(&self, id: &str, favorite: bool, note: &str, review: &str) -> Result<()> {
-        if note.chars().count() > 20_000 || !["unreviewed", "accepted", "rejected"].contains(&review) {
+        if note.chars().count() > 20_000
+            || !["unreviewed", "accepted", "rejected"].contains(&review)
+        {
             return Err("Annotation invalide".into());
         }
         if self.connection.execute(
@@ -1142,9 +1156,11 @@ impl Database {
     fn naming_language(&self) -> String {
         let read = |key: &str| -> Option<String> {
             self.connection
-                .query_row("SELECT value_json FROM preferences WHERE key=?", [key], |r| {
-                    r.get::<_, String>(0)
-                })
+                .query_row(
+                    "SELECT value_json FROM preferences WHERE key=?",
+                    [key],
+                    |r| r.get::<_, String>(0),
+                )
                 .ok()
                 .and_then(|v| serde_json::from_str::<Value>(&v).ok())
                 .and_then(|v| v.as_str().map(str::to_owned))
@@ -1266,7 +1282,11 @@ pub fn capture_day(now: std::time::SystemTime) -> String {
 
 /// UTC time of day for capture file names (`HH-MM-SS`, same clock as `capture_day`).
 pub fn capture_clock(now: std::time::SystemTime) -> String {
-    let secs = now.duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) % 86_400;
+    let secs = now
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+        % 86_400;
     format!("{:02}-{:02}-{:02}", secs / 3600, secs / 60 % 60, secs % 60)
 }
 
@@ -1296,7 +1316,12 @@ pub fn naming_words(language: &str) -> NamingWords {
         "ar" => ("تجارب", "نهائي", "بلا-عائلة", "نهائي"),
         _ => ("pull", "Final", "sans-famille", "finale"),
     };
-    NamingWords { pull, final_dir, no_family, final_file }
+    NamingWords {
+        pull,
+        final_dir,
+        no_family,
+        final_file,
+    }
 }
 
 /// One file-name word: letters/digits of any script kept, everything else becomes '-'.
@@ -1305,7 +1330,11 @@ fn file_word(text: &str) -> String {
         .chars()
         .map(|c| if c.is_alphanumeric() { c } else { '-' })
         .collect();
-    let word: String = word.split('-').filter(|s| !s.is_empty()).collect::<Vec<_>>().join("-");
+    let word: String = word
+        .split('-')
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join("-");
     let word: String = word.chars().take(FILE_WORD_MAX).collect();
     word.trim_end_matches('-').to_owned()
 }
@@ -1347,7 +1376,9 @@ fn unique_path(folder: &Path, name: &str) -> PathBuf {
 /// (`../..`, an absolute path) would send the delivery outside the capture root.
 fn is_family_folder(famille: &str) -> bool {
     (1..=64).contains(&famille.len())
-        && famille.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        && famille
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
 pub fn capture_family(path: &Path) -> Result<String> {
@@ -1463,7 +1494,11 @@ impl Database {
             day: day.clone(),
         };
         let identity = self.casting_job_identity(job)?;
-        let character = identity.name.as_deref().map(file_word).filter(|word| !word.is_empty());
+        let character = identity
+            .name
+            .as_deref()
+            .map(file_word)
+            .filter(|word| !word.is_empty());
         let pose = identity.pose.as_deref().map(file_word).unwrap_or_default();
         let words = naming_words(&self.naming_language());
         let mut ordinal = 0;
@@ -1507,7 +1542,11 @@ impl Database {
                         error: None,
                     });
                 }
-                let family_dir = if famille == "sans-famille" { words.no_family } else { famille.as_str() };
+                let family_dir = if famille == "sans-famille" {
+                    words.no_family
+                } else {
+                    famille.as_str()
+                };
                 let folder = match capture.role {
                     "final" => root.join(&day).join(words.pull).join(words.final_dir),
                     _ => root.join(&day).join(words.pull).join(family_dir),
@@ -1524,14 +1563,26 @@ impl Database {
                 // is its time and job.
                 let file_name = match &character {
                     Some(character) => {
-                        let step = if capture.role == "final" { "" } else { pass.as_str() };
+                        let step = if capture.role == "final" {
+                            ""
+                        } else {
+                            pass.as_str()
+                        };
                         readable_name(&[&day, character, &pose, step])
                     }
                     None => readable_name(&[
                         &format!("{day}_{clock}"),
                         family_dir,
                         &pass,
-                        &format!("{}{}", &job[..job.len().min(8)], if ordinal > 1 { format!("-{ordinal}") } else { String::new() }),
+                        &format!(
+                            "{}{}",
+                            &job[..job.len().min(8)],
+                            if ordinal > 1 {
+                                format!("-{ordinal}")
+                            } else {
+                                String::new()
+                            }
+                        ),
                     ]),
                 };
                 let destination = unique_path(&folder, &file_name);
@@ -1724,15 +1775,34 @@ mod capture_tests {
         png_with_role(&library.join("y-p1.png"), 1, "casting-tests/lot/2");
         db.index_library(&library).unwrap();
         let names = |db: &Database| {
-            let mut v: Vec<String> = db.gallery(&Filters::default()).unwrap().items.into_iter().map(|a| a.path).collect();
+            let mut v: Vec<String> = db
+                .gallery(&Filters::default())
+                .unwrap()
+                .items
+                .into_iter()
+                .map(|a| a.path)
+                .collect();
             v.sort();
             v
         };
-        assert_eq!(names(&db), ["x-p1.png", "y-p1.png"], "no final yet: both pass 1 visible");
+        assert_eq!(
+            names(&db),
+            ["x-p1.png", "y-p1.png"],
+            "no final yet: both pass 1 visible"
+        );
         png_with_role(&library.join("x-final.png"), 6, "casting-tests/lot/1");
         db.index_library(&library).unwrap();
-        assert_eq!(names(&db), ["x-final.png", "y-p1.png"], "pass 1 of lineage x replaced by its final");
-        let all = db.gallery(&Filters { capture: "all".into(), ..Default::default() }).unwrap();
+        assert_eq!(
+            names(&db),
+            ["x-final.png", "y-p1.png"],
+            "pass 1 of lineage x replaced by its final"
+        );
+        let all = db
+            .gallery(&Filters {
+                capture: "all".into(),
+                ..Default::default()
+            })
+            .unwrap();
         assert_eq!(all.total, 3, "'all' still shows the hidden pass 1");
     }
 
@@ -1755,21 +1825,37 @@ mod capture_tests {
         let dir = TempDir::new("naming");
         let db = Database::open(&dir.path().join("studio.sqlite3")).unwrap();
         let root = dir.path().join("captures");
-        db.set_preference("captureRoot", json!(root.to_str().unwrap())).unwrap();
-        db.set_preference("fileNamingLanguage", json!("en")).unwrap();
+        db.set_preference("captureRoot", json!(root.to_str().unwrap()))
+            .unwrap();
+        db.set_preference("fileNamingLanguage", json!("en"))
+            .unwrap();
         let job = "2d71cc9f-2222-4333-8444-0000000000c2";
-        crate::saya::write_run(&db, "33333333-2222-4333-8444-0000000000c2",
+        crate::saya::write_run(
+            &db,
+            "33333333-2222-4333-8444-0000000000c2",
             &json!({"id":"33333333-2222-4333-8444-0000000000c2","phases":{"1":{"job":job}},
-                    "casting":{"shot":{"famille":"hum","name":"Kira Brook"}}})).unwrap();
+                    "casting":{"shot":{"famille":"hum","name":"Kira Brook"}}}),
+        )
+        .unwrap();
         let buffer = dir.path().join("results");
         std::fs::create_dir_all(&buffer).unwrap();
         png_with_family(&buffer.join(format!("{job}-abcd1234ef56-0.png")), "hum");
         let (placements, _) = db.organize_delivery(&buffer, job).unwrap();
         let organized = placements[0].organized.clone().unwrap();
-        assert!(organized.parent().unwrap().ends_with("trials/hum"), "{organized:?}");
-        let name = organized.file_name().unwrap().to_string_lossy().into_owned();
+        assert!(
+            organized.parent().unwrap().ends_with("trials/hum"),
+            "{organized:?}"
+        );
+        let name = organized
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
         assert!(name.ends_with("_Kira-Brook_p1.png"), "{name}");
-        assert_eq!(placements[0].famille, "hum", "database keeps the family code");
+        assert_eq!(
+            placements[0].famille, "hum",
+            "database keeps the family code"
+        );
         // French (default) keeps the historical folder names.
         assert_eq!(naming_words("fr").pull, "pull");
         assert_eq!(naming_words("fr").no_family, "sans-famille");
@@ -1778,13 +1864,26 @@ mod capture_tests {
 
     #[test]
     fn saya_pass_is_read_from_the_tag_or_the_embedded_prompt() {
-        assert_eq!(saya_role(&json!({"saya_role":{"role":"preview","phase":3,"total":6}})), Some(("pull", 3)));
-        assert_eq!(saya_role(&json!({"saya_role":{"role":"final","phase":6,"total":6}})), Some(("final", 6)));
+        assert_eq!(
+            saya_role(&json!({"saya_role":{"role":"preview","phase":3,"total":6}})),
+            Some(("pull", 3))
+        );
+        assert_eq!(
+            saya_role(&json!({"saya_role":{"role":"final","phase":6,"total":6}})),
+            Some(("final", 6))
+        );
         let pass = |class: &str| json!({"prompt":{"9":{"class_type":"SaveImage"},"54":{"class_type":class}}});
-        assert_eq!(saya_role(&pass("SayaImageGenerationReview")), Some(("pull", 1)));
+        assert_eq!(
+            saya_role(&pass("SayaImageGenerationReview")),
+            Some(("pull", 1))
+        );
         assert_eq!(saya_role(&pass("SayaImagePhase4Stop")), Some(("pull", 4)));
         assert_eq!(saya_role(&pass("SayaImagePhase6Stop")), Some(("final", 6)));
-        assert_eq!(saya_role(&json!({"prompt":{"9":{"class_type":"SaveImage"}}})), None, "not a Saya pass");
+        assert_eq!(
+            saya_role(&json!({"prompt":{"9":{"class_type":"SaveImage"}}})),
+            None,
+            "not a Saya pass"
+        );
         assert_eq!(saya_role(&json!({})), None);
     }
 
@@ -1812,11 +1911,18 @@ mod capture_tests {
         );
         encoder.set_color(png::ColorType::Rgb);
         encoder.set_depth(png::BitDepth::Eight);
-        encoder.write_header().unwrap().write_image_data(&[7; 12]).unwrap();
+        encoder
+            .write_header()
+            .unwrap()
+            .write_image_data(&[7; 12])
+            .unwrap();
         let (placements, _) = db.organize_delivery(&buffer, job).unwrap();
         assert_eq!(placements[0].famille, "bny");
         let organized = placements[0].organized.as_ref().unwrap();
-        assert!(organized.parent().unwrap().ends_with("pull/bny"), "{organized:?}");
+        assert!(
+            organized.parent().unwrap().ends_with("pull/bny"),
+            "{organized:?}"
+        );
     }
 
     #[test]
@@ -1847,11 +1953,27 @@ mod capture_tests {
     }
 
     /// Delivers one PNG for `job`, a phase of a casting run, and returns its file name.
-    fn delivered_name(db: &mut Database, dir: &Path, run: &str, job: &str, phase: &str, shot: Value) -> PathBuf {
-        crate::saya::write_run(db, run, &json!({"id":run,"phases":{phase:{"job":job}},"casting":{"shot":shot}})).unwrap();
+    fn delivered_name(
+        db: &mut Database,
+        dir: &Path,
+        run: &str,
+        job: &str,
+        phase: &str,
+        shot: Value,
+    ) -> PathBuf {
+        crate::saya::write_run(
+            db,
+            run,
+            &json!({"id":run,"phases":{phase:{"job":job}},"casting":{"shot":shot}}),
+        )
+        .unwrap();
         let buffer = dir.join("results");
         std::fs::create_dir_all(&buffer).unwrap();
-        png_with_family_seed(&buffer.join(format!("{job}-abcd1234ef56-0.png")), "hum", job);
+        png_with_family_seed(
+            &buffer.join(format!("{job}-abcd1234ef56-0.png")),
+            "hum",
+            job,
+        );
         let (placements, _) = db.organize_delivery(&buffer, job).unwrap();
         placements[0].organized.clone().unwrap()
     }
@@ -1861,19 +1983,38 @@ mod capture_tests {
         let dir = TempDir::new("family-escape");
         let db = Database::open(&dir.path().join("studio.sqlite3")).unwrap();
         let root = dir.path().join("captures/root");
-        db.set_preference("captureRoot", json!(root.to_str().unwrap())).unwrap();
+        db.set_preference("captureRoot", json!(root.to_str().unwrap()))
+            .unwrap();
         let outside = dir.path().join("outside");
-        let hostile = ["../../../../outside", outside.to_str().unwrap(), "..", "a/b", "a\\b", "bad\0name", ""];
+        let hostile = [
+            "../../../../outside",
+            outside.to_str().unwrap(),
+            "..",
+            "a/b",
+            "a\\b",
+            "bad\0name",
+            "",
+        ];
         for (index, famille) in hostile.iter().enumerate() {
             let job = format!("2d71cc9f-2222-4333-8444-{index:012x}");
             let buffer = dir.path().join(format!("results-{index}"));
             std::fs::create_dir_all(&buffer).unwrap();
-            png_with_family_seed(&buffer.join(format!("{job}-abcd1234ef56-0.png")), famille, &job);
+            png_with_family_seed(
+                &buffer.join(format!("{job}-abcd1234ef56-0.png")),
+                famille,
+                &job,
+            );
             let run = format!("44444444-2222-4333-8444-{index:012x}");
             crate::saya::write_run(&db, &run, &json!({"id":run,"phases":{"1":{"job":job}},"casting":{"shot":{"name":"Test","action_name":"pose"}}})).unwrap();
             let (placements, _) = db.organize_delivery(&buffer, &job).unwrap();
             let organized = placements[0].organized.clone().unwrap();
-            assert!(organized.canonicalize().unwrap().starts_with(root.canonicalize().unwrap()), "{famille:?} -> {organized:?}");
+            assert!(
+                organized
+                    .canonicalize()
+                    .unwrap()
+                    .starts_with(root.canonicalize().unwrap()),
+                "{famille:?} -> {organized:?}"
+            );
             assert_eq!(placements[0].famille, "sans-famille", "{famille:?}");
         }
         assert!(!outside.exists());
@@ -1891,9 +2032,24 @@ mod capture_tests {
         let mut encoder = png::Encoder::new(std::fs::File::create(&path).unwrap(), 2, 2);
         encoder.set_color(png::ColorType::Rgb);
         encoder.set_depth(png::BitDepth::Eight);
-        encoder.add_ztxt_chunk("saya_family".into(), format!("{{\"famille\":\"hum\",\"x\":\"{}\"}}", "A".repeat(80 * 1024 * 1024))).unwrap();
-        encoder.write_header().unwrap().write_image_data(&[9; 12]).unwrap();
-        assert!(std::fs::metadata(&path).unwrap().len() < 2 * 1024 * 1024, "small on disk");
+        encoder
+            .add_ztxt_chunk(
+                "saya_family".into(),
+                format!(
+                    "{{\"famille\":\"hum\",\"x\":\"{}\"}}",
+                    "A".repeat(80 * 1024 * 1024)
+                ),
+            )
+            .unwrap();
+        encoder
+            .write_header()
+            .unwrap()
+            .write_image_data(&[9; 12])
+            .unwrap();
+        assert!(
+            std::fs::metadata(&path).unwrap().len() < 2 * 1024 * 1024,
+            "small on disk"
+        );
         // Above the limit the chunk is not inflated: its family is never read.
         assert_eq!(capture_family(&path).unwrap(), "sans-famille");
         // A normal compressed chunk is still read.
@@ -1901,8 +2057,14 @@ mod capture_tests {
         let mut encoder = png::Encoder::new(std::fs::File::create(&small).unwrap(), 2, 2);
         encoder.set_color(png::ColorType::Rgb);
         encoder.set_depth(png::BitDepth::Eight);
-        encoder.add_ztxt_chunk("saya_family".into(), json!({"famille":"hum"}).to_string()).unwrap();
-        encoder.write_header().unwrap().write_image_data(&[9; 12]).unwrap();
+        encoder
+            .add_ztxt_chunk("saya_family".into(), json!({"famille":"hum"}).to_string())
+            .unwrap();
+        encoder
+            .write_header()
+            .unwrap()
+            .write_image_data(&[9; 12])
+            .unwrap();
         assert_eq!(capture_family(&small).unwrap(), "hum");
     }
 
@@ -1911,26 +2073,67 @@ mod capture_tests {
         let dir = TempDir::new("final-name");
         let mut db = Database::open(&dir.path().join("studio.sqlite3")).unwrap();
         let root = dir.path().join("captures");
-        db.set_preference("captureRoot", json!(root.to_str().unwrap())).unwrap();
+        db.set_preference("captureRoot", json!(root.to_str().unwrap()))
+            .unwrap();
         let shot = json!({"famille":"hum","name":"Élodie Frost","action_name":"bras_tete"});
-        let path = delivered_name(&mut db, dir.path(), "44444444-2222-4333-8444-0000000000a1",
-            "2d71cc9f-2222-4333-8444-0000000000a1", "6", shot.clone());
+        let path = delivered_name(
+            &mut db,
+            dir.path(),
+            "44444444-2222-4333-8444-0000000000a1",
+            "2d71cc9f-2222-4333-8444-0000000000a1",
+            "6",
+            shot.clone(),
+        );
         let (day, _) = db.local_stamp();
-        assert_eq!(path.file_name().unwrap().to_str().unwrap(), format!("{day}_Élodie-Frost_bras-tete.png"));
-        assert!(path.parent().unwrap().ends_with(format!("{day}/pull/Final")), "{path:?}");
+        assert_eq!(
+            path.file_name().unwrap().to_str().unwrap(),
+            format!("{day}_Élodie-Frost_bras-tete.png")
+        );
+        assert!(
+            path.parent()
+                .unwrap()
+                .ends_with(format!("{day}/pull/Final")),
+            "{path:?}"
+        );
         // Same character, same pose, same day: the second image never overwrites the first.
-        let again = delivered_name(&mut db, dir.path(), "44444444-2222-4333-8444-0000000000a2",
-            "2d71cc9f-2222-4333-8444-0000000000a2", "6", shot.clone());
-        assert_eq!(again.file_name().unwrap().to_str().unwrap(), format!("{day}_Élodie-Frost_bras-tete-2.png"));
+        let again = delivered_name(
+            &mut db,
+            dir.path(),
+            "44444444-2222-4333-8444-0000000000a2",
+            "2d71cc9f-2222-4333-8444-0000000000a2",
+            "6",
+            shot.clone(),
+        );
+        assert_eq!(
+            again.file_name().unwrap().to_str().unwrap(),
+            format!("{day}_Élodie-Frost_bras-tete-2.png")
+        );
         // A trial keeps its pass, so it reads apart from the finished image.
-        let trial = delivered_name(&mut db, dir.path(), "44444444-2222-4333-8444-0000000000a3",
-            "2d71cc9f-2222-4333-8444-0000000000a3", "1", shot);
-        assert_eq!(trial.file_name().unwrap().to_str().unwrap(), format!("{day}_Élodie-Frost_bras-tete_p1.png"));
+        let trial = delivered_name(
+            &mut db,
+            dir.path(),
+            "44444444-2222-4333-8444-0000000000a3",
+            "2d71cc9f-2222-4333-8444-0000000000a3",
+            "1",
+            shot,
+        );
+        assert_eq!(
+            trial.file_name().unwrap().to_str().unwrap(),
+            format!("{day}_Élodie-Frost_bras-tete_p1.png")
+        );
         // A duo carries both names.
-        let duo = delivered_name(&mut db, dir.path(), "44444444-2222-4333-8444-0000000000a4",
-            "2d71cc9f-2222-4333-8444-0000000000a4", "6",
-            json!({"famille":"girl_x_girl","name":"Alba Marin x Rhea Voss","action_name":"duo_calin"}));
-        assert_eq!(duo.file_name().unwrap().to_str().unwrap(), format!("{day}_Alba-Marin-x-Rhea-Voss_duo-calin.png"));
+        let duo = delivered_name(
+            &mut db,
+            dir.path(),
+            "44444444-2222-4333-8444-0000000000a4",
+            "2d71cc9f-2222-4333-8444-0000000000a4",
+            "6",
+            json!({"famille":"girl_x_girl","name":"Alba Marin x Rhea Voss","action_name":"duo_calin"}),
+        );
+        assert_eq!(
+            duo.file_name().unwrap().to_str().unwrap(),
+            format!("{day}_Alba-Marin-x-Rhea-Voss_duo-calin.png")
+        );
     }
 
     #[test]
@@ -1938,8 +2141,10 @@ mod capture_tests {
         let dir = TempDir::new("local-day");
         let db = Database::open(&dir.path().join("studio.sqlite3")).unwrap();
         let (day, clock): (String, String) = db.local_stamp();
-        let expected: String = db.connection
-            .query_row("SELECT date('now','localtime')", [], |r| r.get(0)).unwrap();
+        let expected: String = db
+            .connection
+            .query_row("SELECT date('now','localtime')", [], |r| r.get(0))
+            .unwrap();
         assert_eq!(day, expected);
         assert_eq!(clock.len(), 8, "{clock}");
     }
@@ -1949,11 +2154,24 @@ mod capture_tests {
         let dir = TempDir::new("sheet-name");
         let mut db = Database::open(&dir.path().join("studio.sqlite3")).unwrap();
         let root = dir.path().join("captures");
-        db.set_preference("captureRoot", json!(root.to_str().unwrap())).unwrap();
+        db.set_preference("captureRoot", json!(root.to_str().unwrap()))
+            .unwrap();
         let run = "44444444-2222-4333-8444-0000000000b1";
-        db.import_character(&format!("casting-run:{run}"), "digest", "stem", &json!({"name":"Mon Choix"})).unwrap();
-        let path = delivered_name(&mut db, dir.path(), run, "2d71cc9f-2222-4333-8444-0000000000b1", "6",
-            json!({"famille":"hum","name":"Nom Tiré","action_name":"assise"}));
+        db.import_character(
+            &format!("casting-run:{run}"),
+            "digest",
+            "stem",
+            &json!({"name":"Mon Choix"}),
+        )
+        .unwrap();
+        let path = delivered_name(
+            &mut db,
+            dir.path(),
+            run,
+            "2d71cc9f-2222-4333-8444-0000000000b1",
+            "6",
+            json!({"famille":"hum","name":"Nom Tiré","action_name":"assise"}),
+        );
         let name = path.file_name().unwrap().to_str().unwrap();
         assert!(name.ends_with("_Mon-Choix_assise.png"), "{name}");
     }

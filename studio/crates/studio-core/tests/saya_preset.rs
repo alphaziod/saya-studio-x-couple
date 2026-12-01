@@ -170,7 +170,9 @@ fn real_preset_api_parity_and_scoped_edit_survive_editor_restart() {
         .as_str()
         .unwrap()
         .to_owned();
-    let scoped = editor.scoped_widget(std::slice::from_ref(&container), None).unwrap();
+    let scoped = editor
+        .scoped_widget(std::slice::from_ref(&container), None)
+        .unwrap();
     assert_eq!(scoped["paramText"]["100088"]["steps"], "12");
     let changed = editor
         .scoped_widget(

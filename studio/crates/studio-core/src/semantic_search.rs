@@ -309,7 +309,12 @@ fn decode(bytes: &[u8]) -> Option<Vec<f32>> {
         return None;
     }
     let (chunks, _) = bytes.as_chunks::<4>();
-    Some(chunks.iter().map(|chunk| f32::from_le_bytes(*chunk)).collect())
+    Some(
+        chunks
+            .iter()
+            .map(|chunk| f32::from_le_bytes(*chunk))
+            .collect(),
+    )
 }
 
 fn cosine(a: &[f32], b: &[f32]) -> f32 {

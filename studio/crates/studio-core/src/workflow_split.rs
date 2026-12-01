@@ -256,7 +256,12 @@ fn reachable(reference: &Value, output: &str) -> BTreeSet<String> {
         let Some(node_value) = reference.get(&node) else {
             continue;
         };
-        for value in node_value["inputs"].as_object().into_iter().flatten().map(|(_, v)| v) {
+        for value in node_value["inputs"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(_, v)| v)
+        {
             if let Some(link) = link(value) {
                 pending.push(link.node);
             }

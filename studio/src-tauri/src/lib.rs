@@ -1236,7 +1236,11 @@ fn handle(s: &AppState, request: Request) -> Result<Value> {
         "[perf] action={action} ms={:.1} ok={}{}",
         start.elapsed().as_secs_f64() * 1000.0,
         result.is_ok(),
-        result.as_ref().err().map(|e| format!(" error={e} debug={e:?}")).unwrap_or_default()
+        result
+            .as_ref()
+            .err()
+            .map(|e| format!(" error={e} debug={e:?}"))
+            .unwrap_or_default()
     );
     result
 }
@@ -1274,12 +1278,18 @@ fn action_drafts_request(s: &AppState, request: Request) -> Result<Value> {
             action_drafts::ensure_sandbox(&root, &engine, true)?;
             action_drafts::overview(&root, &engine)?
         }
-        Request::ActionPendingTest { ids } => action_drafts::prepare_pending_test(&root, &engine, &ids)?,
-        Request::ActionPendingValidate { id } => action_drafts::validate_pending(&root, &engine, &id)?,
+        Request::ActionPendingTest { ids } => {
+            action_drafts::prepare_pending_test(&root, &engine, &ids)?
+        }
+        Request::ActionPendingValidate { id } => {
+            action_drafts::validate_pending(&root, &engine, &id)?
+        }
         Request::ActionPendingRefuse { id, note } => {
             action_drafts::refuse_pending(&root, &engine, &id, &note)?
         }
-        Request::ActionPendingUnrefuse { id } => action_drafts::unrefuse_pending(&root, &engine, &id)?,
+        Request::ActionPendingUnrefuse { id } => {
+            action_drafts::unrefuse_pending(&root, &engine, &id)?
+        }
         _ => unreachable!("action_drafts_request receives action-draft requests only"),
     })
 }
@@ -3259,11 +3269,15 @@ fn handle_inner(s: &AppState, request: Request) -> Result<Value> {
                     || !deduped.is_empty()
                     || pose_fixe.as_deref().is_some_and(|s| !s.trim().is_empty()))
             {
-                return Err("Toutes les actions : choisis un perso, sans pose fixe ni persos ciblés".into());
+                return Err(
+                    "Toutes les actions : choisis un perso, sans pose fixe ni persos ciblés".into(),
+                );
             }
             if (perso.as_deref().is_some_and(|s| !s.trim().is_empty())
                 && pose_fixe.as_deref().is_some_and(|s| !s.trim().is_empty()))
-                || (mode.is_some() && !all_actions && (!deduped.is_empty() || !seen_actions.is_empty()))
+                || (mode.is_some()
+                    && !all_actions
+                    && (!deduped.is_empty() || !seen_actions.is_empty()))
             {
                 return Err("Choisir un seul mode de casting : ciblage ou rotation".into());
             }
@@ -3278,8 +3292,7 @@ fn handle_inner(s: &AppState, request: Request) -> Result<Value> {
                 .filter(|name| !name.is_empty())
                 .collect();
             if !exclusions.is_empty()
-                && (perso.as_deref().is_some_and(|p| !p.trim().is_empty())
-                    || !deduped.is_empty())
+                && (perso.as_deref().is_some_and(|p| !p.trim().is_empty()) || !deduped.is_empty())
             {
                 return Err(
                     "L'exclusion d'actions ne s'applique pas aux rotations de perso ni au ciblage de persos : tirage libre, pose fixe ou actions ciblées uniquement"
@@ -3294,10 +3307,13 @@ fn handle_inner(s: &AppState, request: Request) -> Result<Value> {
                 );
             }
             if drafts && (selected_subfamily.is_some() || mode.is_some() || !deduped.is_empty()) {
-                return Err("Test de brouillons : ni sous-famille, ni rotation, ni persos ciblés".into());
+                return Err(
+                    "Test de brouillons : ni sous-famille, ni rotation, ni persos ciblés".into(),
+                );
             }
             let duo_pair = duo.as_deref().map(str::trim).filter(|p| !p.is_empty());
-            let is_set = |value: &Option<String>| value.as_deref().is_some_and(|v| !v.trim().is_empty());
+            let is_set =
+                |value: &Option<String>| value.as_deref().is_some_and(|v| !v.trim().is_empty());
             if duo_pair.is_some()
                 && (mode.is_some()
                     || !deduped.is_empty()
@@ -3311,7 +3327,8 @@ fn handle_inner(s: &AppState, request: Request) -> Result<Value> {
                     || is_set(&subfamily))
             {
                 return Err(
-                    "Duo : ni famille, ni genre, ni ciblage, ni rotation, ni mode une par une".into(),
+                    "Duo : ni famille, ni genre, ni ciblage, ni rotation, ni mode une par une"
+                        .into(),
                 );
             }
             let outcome = if let Some(pair) = duo_pair {
@@ -3329,7 +3346,11 @@ fn handle_inner(s: &AppState, request: Request) -> Result<Value> {
             } else {
                 match mode.as_ref() {
                     Some(("perso", id)) if all_actions => {
-                        studio_core::engine_runtime::casting_character_actions(seed_u64, id, &seen_actions)?
+                        studio_core::engine_runtime::casting_character_actions(
+                            seed_u64,
+                            id,
+                            &seen_actions,
+                        )?
                     }
                     Some(("perso", id)) => {
                         studio_core::engine_runtime::casting_character(seed_u64, id, nombre)?
@@ -3352,7 +3373,9 @@ fn handle_inner(s: &AppState, request: Request) -> Result<Value> {
                             return Err("Coche au moins un brouillon d'action à tester".into());
                         }
                         if let Some(other) = seen_actions.iter().find(|a| !pending.contains(a)) {
-                            return Err(format!("« {other} » n'est pas un brouillon en attente").into());
+                            return Err(
+                                format!("« {other} » n'est pas un brouillon en attente").into()
+                            );
                         }
                         studio_core::actions_bank::casting_actions_in_with_timeout(
                             &studio_core::action_drafts::sandbox_engine(&root),
@@ -3379,11 +3402,9 @@ fn handle_inner(s: &AppState, request: Request) -> Result<Value> {
                         famille.as_deref(),
                         &exclusions,
                     )?,
-                    _ => studio_core::engine_runtime::casting(
-                        seed_u64,
-                        nombre,
-                        famille.as_deref(),
-                    )?,
+                    _ => {
+                        studio_core::engine_runtime::casting(seed_u64, nombre, famille.as_deref())?
+                    }
                 }
             };
             let mut shots = studio_core::casting::read_catalogue(&outcome.catalogue)?;
@@ -4376,8 +4397,13 @@ fn side_database(s: &AppState) -> Result<Database> {
 
 /// Open a folder in the file manager without waiting for it; the child is reaped off-thread.
 fn open_detached(path: &std::path::Path) -> Result<()> {
-    let opener = if cfg!(target_os = "windows") { "explorer.exe" }
-        else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+    let opener = if cfg!(target_os = "windows") {
+        "explorer.exe"
+    } else if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
     let mut child = std::process::Command::new(opener)
         .arg(path)
         .stdin(std::process::Stdio::null())
@@ -4399,8 +4425,22 @@ fn curl_get(url: &str, max_seconds: u32, out: Option<&std::path::Path>) -> Resul
     }
     let mut command = std::process::Command::new("curl");
     command
-        .args(["--fail", "--silent", "--show-error", "--location", "--proto", "=https", "--proto-redir", "=https"])
-        .args(["--max-time", &max_seconds.to_string(), "--user-agent", "saya-studio"])
+        .args([
+            "--fail",
+            "--silent",
+            "--show-error",
+            "--location",
+            "--proto",
+            "=https",
+            "--proto-redir",
+            "=https",
+        ])
+        .args([
+            "--max-time",
+            &max_seconds.to_string(),
+            "--user-agent",
+            "saya-studio",
+        ])
         .args(["--header", "Accept: application/vnd.github+json"]);
     if let Some(out) = out {
         command.arg("--output").arg(out);
@@ -4420,12 +4460,20 @@ fn curl_get(url: &str, max_seconds: u32, out: Option<&std::path::Path>) -> Resul
 fn update_check() -> Result<Value> {
     use studio_core::updates::{self, Status};
     let current = env!("CARGO_PKG_VERSION");
-    let answer = |status: Status, latest: Option<&str>, asset: Option<&updates::Asset>, notes: &str| {
+    let answer = |status: Status,
+                  latest: Option<&str>,
+                  asset: Option<&updates::Asset>,
+                  notes: &str| {
         json!({"current": current, "latest": latest, "status": status, "asset": asset, "notesUrl": notes})
     };
     // A local build is never compared and never contacts GitHub.
     if updates::is_local_build(current) {
-        return Ok(answer(Status::LocalBuild, None, None, updates::RELEASES_PAGE));
+        return Ok(answer(
+            Status::LocalBuild,
+            None,
+            None,
+            updates::RELEASES_PAGE,
+        ));
     }
     let body = match curl_get(updates::RELEASE_API, 10, None) {
         Ok(body) => body,
@@ -4435,9 +4483,21 @@ fn update_check() -> Result<Value> {
     let status = updates::compare(current, &release.version)?;
     let release_text = std::fs::read_to_string("/etc/os-release").unwrap_or_default();
     let asset = (status == Status::Available)
-        .then(|| updates::choose_asset(&release.assets, std::env::consts::OS, std::env::consts::ARCH, &release_text))
+        .then(|| {
+            updates::choose_asset(
+                &release.assets,
+                std::env::consts::OS,
+                std::env::consts::ARCH,
+                &release_text,
+            )
+        })
         .flatten();
-    Ok(answer(status, Some(&release.version), asset, &release.notes_url))
+    Ok(answer(
+        status,
+        Some(&release.version),
+        asset,
+        &release.notes_url,
+    ))
 }
 
 fn updates_dir(s: &AppState) -> PathBuf {
@@ -4446,15 +4506,20 @@ fn updates_dir(s: &AppState) -> PathBuf {
 
 fn update_download(s: &AppState, name: &str, url: &str) -> Result<Value> {
     use studio_core::updates as u;
-    if !u::is_safe_file_name(name) || !u::is_project_url(url) || !url.ends_with(&format!("/{name}")) {
+    if !u::is_safe_file_name(name) || !u::is_project_url(url) || !url.ends_with(&format!("/{name}"))
+    {
         return Err("Fichier de mise à jour refusé".into());
     }
     let format = u::format_of(name).ok_or("Format de mise à jour inconnu")?;
     let dir = updates_dir(s);
     std::fs::create_dir_all(&dir)?;
-    let sums_url = format!("{}/SHA256SUMS", url.rsplit_once('/').map(|(head, _)| head).unwrap_or(url));
+    let sums_url = format!(
+        "{}/SHA256SUMS",
+        url.rsplit_once('/').map(|(head, _)| head).unwrap_or(url)
+    );
     let sums = String::from_utf8_lossy(&curl_get(&sums_url, 30, None)?).into_owned();
-    let expected = u::parse_sums(&sums, name).ok_or("Somme de contrôle introuvable : mise à jour refusée")?;
+    let expected =
+        u::parse_sums(&sums, name).ok_or("Somme de contrôle introuvable : mise à jour refusée")?;
     let target = dir.join(name);
     let partial = dir.join(format!("{name}.part"));
     let _ = std::fs::remove_file(&partial);
@@ -4476,26 +4541,42 @@ fn update_install(s: &AppState, path: &str, confirmed: bool) -> Result<Value> {
     if !confirmed {
         return Err("Confirmation requise".into());
     }
-    let dir = updates_dir(s).canonicalize().map_err(|_| "Aucune mise à jour téléchargée")?;
-    let file = std::path::Path::new(path).canonicalize().map_err(|_| "Fichier de mise à jour introuvable")?;
-    let name = file.file_name().and_then(|n| n.to_str()).ok_or("Fichier de mise à jour refusé")?.to_owned();
+    let dir = updates_dir(s)
+        .canonicalize()
+        .map_err(|_| "Aucune mise à jour téléchargée")?;
+    let file = std::path::Path::new(path)
+        .canonicalize()
+        .map_err(|_| "Fichier de mise à jour introuvable")?;
+    let name = file
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or("Fichier de mise à jour refusé")?
+        .to_owned();
     if file.parent() != Some(dir.as_path()) || !u::is_safe_file_name(&name) {
         return Err("Fichier de mise à jour refusé".into());
     }
-    let expected = std::fs::read_to_string(dir.join(format!("{name}.verified"))).map_err(|_| "Fichier non vérifié")?;
+    let expected = std::fs::read_to_string(dir.join(format!("{name}.verified")))
+        .map_err(|_| "Fichier non vérifié")?;
     u::verify_sha256(&file, &expected)?;
     let format = u::format_of(&name).ok_or("Format de mise à jour inconnu")?;
     let file_text = file.to_string_lossy().into_owned();
     let plan = u::install_plan(format, &file_text);
     let command = u::display_command(&plan, &file_text);
     match plan {
-        u::Plan::SavedOnly => Ok(json!({"manual": true, "saved": true, "path": file_text, "command": command})),
+        u::Plan::SavedOnly => {
+            Ok(json!({"manual": true, "saved": true, "path": file_text, "command": command}))
+        }
         u::Plan::Open => {
             open_detached(&file)?;
             Ok(json!({"manual": false, "opened": true, "path": file_text, "command": command}))
         }
         u::Plan::Privileged(argv) => {
-            let has_pkexec = std::process::Command::new("pkexec").arg("--version").stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status().is_ok();
+            let has_pkexec = std::process::Command::new("pkexec")
+                .arg("--version")
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status()
+                .is_ok();
             if !cfg!(target_os = "linux") || !has_pkexec {
                 return Ok(json!({"manual": true, "path": file_text, "command": command}));
             }
