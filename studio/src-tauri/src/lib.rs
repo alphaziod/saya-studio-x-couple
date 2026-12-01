@@ -3112,7 +3112,7 @@ fn handle_inner(s: &AppState, request: Request) -> Result<Value> {
                 .lock()
                 .map_err(|_| "Saya operation lock")?;
             let mut db = Database::open(&s.directory.join("studio.sqlite3"))?;
-            return Ok(db.casting_resume_batch(&run)?);
+            return db.casting_resume_batch(&run);
         }
         Request::EngineTestScripts => {
             let directory = studio_core::paths::config_dir().join("scripts-tests");
@@ -3490,7 +3490,7 @@ fn handle_inner(s: &AppState, request: Request) -> Result<Value> {
         }
         Request::GenerationBrowser => {
             let browser_roots = browser_roots(s);
-            return Ok(studio_core::generation_browser::list_roots(&browser_roots)?);
+            return studio_core::generation_browser::list_roots(&browser_roots);
         }
         Request::GenerationBrowserImage { path, preview } => {
             let browser_roots = browser_roots(s);
@@ -4371,7 +4371,7 @@ fn ensure_native_host_manifests() {
 /// Dedicated connection to the studio database for slow work (sidecars, `gio`, file hashing),
 /// so `s.db` stays free for the UI. SQLite WAL + busy timeout handle the concurrency.
 fn side_database(s: &AppState) -> Result<Database> {
-    Ok(Database::open(&s.directory.join("studio.sqlite3"))?)
+    Database::open(&s.directory.join("studio.sqlite3"))
 }
 
 /// Open a folder in the file manager without waiting for it; the child is reaped off-thread.

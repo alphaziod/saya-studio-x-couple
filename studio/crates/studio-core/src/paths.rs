@@ -9,6 +9,7 @@ fn env_path(name: &str) -> Option<PathBuf> {
 }
 
 /// Home directory; Windows uses USERPROFILE when HOME is absent.
+#[allow(clippy::unnecessary_lazy_evaluations)]
 pub fn home_dir() -> Result<PathBuf, String> {
     env_path("HOME").or_else(|| {
         #[cfg(windows)]
