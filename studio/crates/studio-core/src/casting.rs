@@ -107,7 +107,7 @@ pub fn validate_shot(shot: &Value) -> Result<()> {
     Ok(())
 }
 
-fn node_mut<'a>(root: &'a mut Value, id: u64) -> Option<&'a mut Value> {
+fn node_mut(root: &mut Value, id: u64) -> Option<&mut Value> {
     root["nodes"]
         .as_array_mut()?
         .iter_mut()
@@ -1415,7 +1415,7 @@ mod controle_tests {
                 let (mut stream, _) = listener.accept().unwrap();
                 let (recue, _) = request(&mut stream);
                 assert!(
-                    recue.starts_with(&requete_attendue),
+                    recue.starts_with(requete_attendue),
                     "{recue} ≁ {requete_attendue}"
                 );
                 respond(&mut stream, response);
@@ -1470,7 +1470,7 @@ mod controle_tests {
                 let (mut stream, _) = listener.accept().unwrap();
                 let (recue, body) = request(&mut stream);
                 assert!(
-                    recue.starts_with(&requete_attendue),
+                    recue.starts_with(requete_attendue),
                     "{recue} ≁ {requete_attendue}"
                 );
                 if requete_attendue == "POST /queue HTTP/1.1" {
@@ -2072,7 +2072,7 @@ mod controle_tests {
             carte.get("job-1").map(String::as_str),
             Some(prompt.as_str())
         );
-        assert!(carte.get("job-absent").is_none());
+        assert!(!carte.contains_key("job-absent"));
     }
 
     /// Synthetic casting batch: neutral images in `results/`, jobs linked through

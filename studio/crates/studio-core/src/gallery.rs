@@ -1565,7 +1565,7 @@ impl Database {
                 }),
             }
         }
-        let used = organized_any.then(|| (capture, root));
+        let used = organized_any.then_some((capture, root));
         Ok((placements, used))
     }
 
@@ -1753,7 +1753,7 @@ mod capture_tests {
     #[test]
     fn capture_names_follow_the_file_naming_language() {
         let dir = TempDir::new("naming");
-        let mut db = Database::open(&dir.path().join("studio.sqlite3")).unwrap();
+        let db = Database::open(&dir.path().join("studio.sqlite3")).unwrap();
         let root = dir.path().join("captures");
         db.set_preference("captureRoot", json!(root.to_str().unwrap())).unwrap();
         db.set_preference("fileNamingLanguage", json!("en")).unwrap();
@@ -1791,7 +1791,7 @@ mod capture_tests {
     #[test]
     fn studio_casting_render_without_family_chunk_uses_the_run_family() {
         let dir = TempDir::new("casting-family");
-        let mut db = Database::open(&dir.path().join("studio.sqlite3")).unwrap();
+        let db = Database::open(&dir.path().join("studio.sqlite3")).unwrap();
         let root = dir.path().join("captures");
         db.set_preference("captureRoot", json!(root.to_str().unwrap()))
             .unwrap();
@@ -1859,7 +1859,7 @@ mod capture_tests {
     #[test]
     fn a_family_from_the_png_never_leaves_the_capture_root() {
         let dir = TempDir::new("family-escape");
-        let mut db = Database::open(&dir.path().join("studio.sqlite3")).unwrap();
+        let db = Database::open(&dir.path().join("studio.sqlite3")).unwrap();
         let root = dir.path().join("captures/root");
         db.set_preference("captureRoot", json!(root.to_str().unwrap())).unwrap();
         let outside = dir.path().join("outside");

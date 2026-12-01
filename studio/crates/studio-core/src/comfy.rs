@@ -843,7 +843,7 @@ impl Database {
                         let (placements, _used) = if descriptors.is_empty() {
                             (Vec::new(), None)
                         } else {
-                            let outcome = self.organize_delivery(&results, &job)?;
+                            let outcome = self.organize_delivery(results, &job)?;
                             if let Some((capture, root)) = &outcome.1 {
                                 self.index_library(root)?;
                                 self.mark_delivery_captures(&outcome.0, capture)?;

@@ -308,13 +308,8 @@ fn decode(bytes: &[u8]) -> Option<Vec<f32>> {
     if bytes.len() != BYTES {
         return None;
     }
-    Some(
-        bytes
-            .chunks_exact(4)
-            // Infallible: chunks_exact yields 4-byte slices only.
-            .map(|chunk| f32::from_le_bytes(chunk.try_into().unwrap()))
-            .collect(),
-    )
+    let (chunks, _) = bytes.as_chunks::<4>();
+    Some(chunks.iter().map(|chunk| f32::from_le_bytes(*chunk)).collect())
 }
 
 fn cosine(a: &[f32], b: &[f32]) -> f32 {

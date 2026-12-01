@@ -101,7 +101,7 @@ pub fn prune_unreachable_nodes(api: &mut Value, info: &Value) {
     };
     let output_ids: Vec<String> = nodes
         .iter()
-        .filter(|(_, node)| node["class_type"].as_str().is_some_and(|ct| is_output_node(ct)))
+        .filter(|(_, node)| node["class_type"].as_str().is_some_and(&is_output_node))
         .map(|(id, _)| id.clone())
         .collect();
     if output_ids.is_empty() {
@@ -121,7 +121,7 @@ pub fn prune_unreachable_nodes(api: &mut Value, info: &Value) {
             continue;
         };
         for input_value in inputs.values() {
-            if let Some(link) = input_value.as_array().filter(|l| l.len() >= 1) {
+            if let Some(link) = input_value.as_array().filter(|l| !l.is_empty()) {
                 if let Some(origin_id) = link[0].as_str() {
                     if nodes.contains_key(origin_id) && !reached.contains(origin_id) {
                         stack.push(origin_id.to_owned());
@@ -1260,16 +1260,16 @@ impl Database {
             return Err("Workflow Saya trop volumineux".into());
         }
         let run = uuid::Uuid::new_v4().to_string();
-        let api = prepare_phase_api(&source, &info, 1, master_seed, Some(isolated_root))?;
+        let api = prepare_phase_api(source, info, 1, master_seed, Some(isolated_root))?;
         let job = if source_path.starts_with("temporary-") {
             self.prepare_temporary_image(
                 &api["api"],
-                &schema_for_validation(&info),
+                &schema_for_validation(info),
                 Some(&serde_json::from_str(source)?),
             )?
         } else {
             let wf = self.import_internal_workflow("Saya Couple · phase 1", &api["api"].to_string())?;
-            self.prepare_job(&wf, &[], &schema_for_validation(&info))?
+            self.prepare_job(&wf, &[], &schema_for_validation(info))?
         };
         let casting = serde_json::from_str::<Value>(source)?["extra"]["saya_casting"].clone();
         let mut value = json!({"id":run,"sourcePath":source_path,"sourceSha256":digest(source.as_bytes()),
@@ -1922,7 +1922,7 @@ mod split_tests {
         .unwrap();
         let work = json!({"extra":{"saya_split":"passe 1"},"nodes":[node(810,"hub","travail"),node(9,"autre-type","travail")]}).to_string();
         let out: serde_json::Value = serde_json::from_str(
-            &split_phase_source_in(&work, 2, &[dir.clone()])
+            &split_phase_source_in(&work, 2, std::slice::from_ref(&dir))
                 .unwrap()
                 .unwrap(),
         )
@@ -1938,7 +1938,7 @@ mod split_tests {
             ("travail".into(), "maître".into(), "fichier".into())
         );
         assert!(
-            split_phase_source_in(&json!({"nodes":[]}).to_string(), 2, &[dir.clone()])
+            split_phase_source_in(&json!({"nodes":[]}).to_string(), 2, std::slice::from_ref(&dir))
                 .unwrap()
                 .is_none()
         );
@@ -2005,7 +2005,7 @@ mod split_tests {
         .to_string();
         for phase in 2..=6 {
             let out: serde_json::Value = serde_json::from_str(
-                &split_phase_source_in(&work, phase, &[dir.clone()])
+                &split_phase_source_in(&work, phase, std::slice::from_ref(&dir))
                     .unwrap()
                     .unwrap(),
             )
@@ -2065,7 +2065,7 @@ mod split_tests {
             .unwrap();
         let source = std::fs::read_to_string(first).unwrap();
         for phase in 1..=6 {
-            let split = split_phase_source_in(&source, phase, &[dir.clone()]).unwrap();
+            let split = split_phase_source_in(&source, phase, std::slice::from_ref(&dir)).unwrap();
             let api = super::prepare_phase_api(
                 split.as_deref().unwrap_or(&source),
                 &info,

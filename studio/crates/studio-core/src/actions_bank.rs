@@ -263,8 +263,8 @@ fn available(action: &Value, in_order: bool, nom: &str) -> bool {
 /// - sister ALREADY PRESENT (file): `flaccid:true, valide:true, hors_random:false`
 ///   FORCED (even if the file says otherwise), `pas_solo:false` only if the
 ///   source does not have it, `_ban_slime` applied.
-/// A source never becomes a candidate if it is not solo-drawable or if it forces
-/// erection (`wants_flaccid_sister`, donnees.py:1463).
+///   A source never becomes a candidate if it is not solo-drawable or if it forces
+///   erection (`wants_flaccid_sister`, donnees.py:1463).
 fn enrich_flaccid_sisters(bank: &mut Vec<(String, String, Value)>) {
     let sources: Vec<(String, String, Value)> = bank
         .iter()
@@ -671,7 +671,7 @@ mod tests {
         let dir = std::env::temp_dir().join("saya-actions-casting-vide");
         let _ = std::fs::remove_dir_all(&dir);
         let refusal = |result: crate::Result<DryRunOutcome>| {
-            let err = result.err().expect("refus attendu");
+            let err = result.expect_err("refus attendu");
             err.to_string()
         };
         // None of these refusals must touch the engine disk: dir stays empty.
@@ -710,7 +710,7 @@ mod tests {
             7,
             5,
             None,
-            &["seins", "seins"].map(String::from).as_slice(),
+            ["seins", "seins"].map(String::from).as_slice(),
             &[],
             Duration::from_secs(1)
         ))
@@ -732,12 +732,12 @@ mod tests {
             5,
             None,
             &["seins".into()],
-            &["x", "x"].map(String::from).as_slice(),
+            ["x", "x"].map(String::from).as_slice(),
             Duration::from_secs(1)
         ))
         .contains("exclue en doublon"));
         assert!(
-            dir.join("sortie").exists() == false,
+            !dir.join("sortie").exists(),
             "un refus ne lance jamais le moteur"
         );
     }
