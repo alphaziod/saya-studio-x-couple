@@ -1,0 +1,19 @@
+[project]
+name = "saya-couple"
+version = "2.3.1"
+description = "Two-character scenes with separate MAIN / ACTION / P1 / P2 prompts per character. Couple or Solo mode, no changes to the ComfyUI core."
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "Pillow>=10.0",
+]
+
+[project.urls]
+Repository = "https://github.com/alphaziod/saya-studio-x-couple"
+
+[tool.comfy]
+PublisherId = "alphaziod"
+DisplayName = "Saya Couple — separate MAIN / ACTION / P1 / P2 prompts"
+Banner = "https://raw.githubusercontent.com/alphaziod/saya-studio-x-couple/main/docs/images/demo_example.png"

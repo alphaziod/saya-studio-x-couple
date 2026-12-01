@@ -1,0 +1,4 @@
+# Mirrors files/custom_nodes/Saya_Couple/requirements.txt (used by ComfyUI-Manager).
+# PyTorch is intentionally not listed: ComfyUI supplies the correct CUDA/ROCm build.
+numpy>=1.26
+Pillow>=10.0
