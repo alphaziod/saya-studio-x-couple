@@ -13,7 +13,7 @@ use studio_core::engine_runtime;
 const SEED: u64 = 7;
 
 fn refusal(result: studio_core::Result<engine_runtime::DryRunOutcome>) -> String {
-    result.err().expect("le refus attendu").to_string()
+    result.expect_err("le refus attendu").to_string()
 }
 
 #[test]

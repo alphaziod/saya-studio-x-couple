@@ -204,7 +204,7 @@ fn build_fixture() -> Fixture {
         heavy_metadata.len(),
         snapshot.len()
     );
-    let mut tx = raw.unchecked_transaction().unwrap();
+    let tx = raw.unchecked_transaction().unwrap();
     for i in 0..6107u32 {
         // 24 heavy assets (real ~640 KB metadata); the rest is light.
         let heavy = i < 24;
