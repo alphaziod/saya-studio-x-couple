@@ -48,7 +48,7 @@ def detect(python: str) -> dict:
         info.update(json.loads(fake), source="SAYA_FAKE_GPU")
         return info
     try:
-        r = subprocess.run([python, "-c", PROBE], capture_output=True, text=True, timeout=180, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        r = subprocess.run([python, "-c", PROBE], capture_output=True, text=True, timeout=180, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"), check=False)
         data = json.loads(r.stdout.strip().splitlines()[-1])
         info.update({k: data.get(k) for k in ("vendor", "backend", "name", "vram_gib", "torch")})
         info["source"] = f"torch ({python})"

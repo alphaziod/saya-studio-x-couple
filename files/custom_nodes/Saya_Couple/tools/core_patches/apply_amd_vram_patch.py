@@ -48,7 +48,7 @@ def detect_gpu():
 
 
 def git_apply(root, *extra):
-    return subprocess.run(["git", "apply", *extra, PATCH], cwd=root, capture_output=True, text=True)
+    return subprocess.run(["git", "apply", *extra, PATCH], cwd=root, capture_output=True, text=True, check=False)
 
 
 def state(root):

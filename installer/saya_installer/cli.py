@@ -98,7 +98,7 @@ def comfy_identity(root: str) -> dict:
         m = re.search(r'__version__\s*=\s*"([^"]+)"', Path(vf).read_text(encoding="utf-8"))
         ident["version"] = m.group(1) if m else None
     try:
-        r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, timeout=10)
+        r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, timeout=10, check=False)
         if r.returncode == 0:
             ident["commit"], ident["git"] = r.stdout.strip(), True
     except (OSError, subprocess.SubprocessError):
@@ -368,7 +368,7 @@ def smoke(root: str, py: str) -> dict:
     script = os.path.join(PKG, "installer", "saya_installer", "smoke.py")
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     try:
-        r = subprocess.run([py, script, root], capture_output=True, text=True, timeout=600, env=env)
+        r = subprocess.run([py, script, root], capture_output=True, text=True, timeout=600, env=env, check=False)
         return json.loads(r.stdout.strip().splitlines()[-1])
     except Exception as e:  # noqa: BLE001
         return {"errors": [f"smoke runner: {e}"]}
@@ -437,7 +437,7 @@ def report(root: str, state: dict | None, py: str, full: bool = False) -> bool:
         lines.append(f"   error: {err}")
     if full:
         r = subprocess.run([py, os.path.join(root, NODE_DIR, "tests", "run_all.py")], cwd=os.path.join(root, NODE_DIR),
-                           capture_output=True, text=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1", SAYA_COMFY_ROOT=root))
+                           capture_output=True, text=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1", SAYA_COMFY_ROOT=root), check=False)
         summary = [l for l in r.stdout.splitlines() if l.startswith("passed=")]
         lines.append(f"full tests    : {summary[-1] if summary else 'no summary (see output)'}")
         ok &= r.returncode == 0

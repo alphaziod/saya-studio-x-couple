@@ -44,7 +44,7 @@ def tree_hash(root):
 def run(args, root, py, env=None, stdin=""):
     e = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     e.update(env or {})
-    r = subprocess.run(SAYA + args + ["--comfyui", root, "--python", py], capture_output=True, text=True, input=stdin, env=e, timeout=1800)
+    r = subprocess.run(SAYA + args + ["--comfyui", root, "--python", py], capture_output=True, text=True, input=stdin, env=e, timeout=1800, check=False)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -85,7 +85,7 @@ def main():
         code, out = run(["restore", "--yes"], r, a.python)
         check("A7 restore exits 0", code == 0, out[-600:])
         check("A8 core byte-identical to before install", all(sha(os.path.join(r, p)) == upstream[p] for p in CORE))
-        g = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=r, capture_output=True, text=True).stdout.strip()
+        g = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=r, capture_output=True, text=True, check=False).stdout.strip()
         check("A9 git sees no tracked change after restore", g == "", g)
         check("A10 custom node removed, install record closed", not os.path.exists(os.path.join(r, "custom_nodes/Saya_Couple")) and not os.path.exists(os.path.join(r, ".saya_install.json")))
         code, out = run(["install", "--yes", "--amd", "no"], r, a.python)

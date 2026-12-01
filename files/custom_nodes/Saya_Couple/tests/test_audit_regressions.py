@@ -70,7 +70,7 @@ def test_couple_refuses_stock_core():
     from saya_couple.src.nodes import saya_dual_attention as dual
     from test_dual_wiring import _RawModel
 
-    diff = subprocess.run(["git", "diff", "--name-only", "--", "comfy/ldm/modules/attention.py"], cwd=COMFY_ROOT, capture_output=True, text=True).stdout.split()
+    diff = subprocess.run(["git", "diff", "--name-only", "--", "comfy/ldm/modules/attention.py"], cwd=COMFY_ROOT, capture_output=True, text=True, check=False).stdout.split()
     c.eq(diff, [], "comfy/ldm/modules/attention.py is stock (no Saya core patch)")
     c.ok("saya_dual_attn2" not in dir(dual.attention), "the core carries no Saya engine")
     mask = torch.ones(8, 8)

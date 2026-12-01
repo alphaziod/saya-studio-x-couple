@@ -127,7 +127,7 @@ def pack_requirements():
 
 def check_patch(root, patch):
     def run(*extra):
-        return subprocess.run(["git", "apply", *extra, patch], cwd=root, capture_output=True, text=True).returncode == 0
+        return subprocess.run(["git", "apply", *extra, patch], cwd=root, capture_output=True, text=True, check=False).returncode == 0
     if run("--reverse", "--check"):
         return True, "already applied"
     if run("--check"):
