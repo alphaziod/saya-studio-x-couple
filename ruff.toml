@@ -1,0 +1,23 @@
+# Minimal lint configuration for the Python code outside studio/.
+# Goal: keep imports tidy and catch real mistakes without forcing refactors.
+target-version = "py310"
+extend-exclude = ["studio"]
+
+[lint]
+# Codes used in noqa comments that are not enabled here but are meant for stricter runs.
+external = ["BLE001", "E402"]
+select = [
+    "F",        # pyflakes: unused imports/variables, undefined names
+    "I",        # isort: sorted imports
+    "RUF100",   # unused noqa directives
+    "PLR0402",  # prefer "from x import y" over "import x.y as y"
+    "SIM115",   # open() should use a context manager
+    "PLW1510",  # subprocess.run must pass check= explicitly
+    "C408",     # prefer literals over dict()/list()/tuple() calls
+]
+
+[lint.per-file-ignores]
+# Package entry points re-export names on purpose.
+"__init__.py" = ["F401"]
+# Vendored third-party code: only import hygiene is touched.
+"**/ppm_vendor/**" = ["SIM115", "PLW1510", "C408"]
