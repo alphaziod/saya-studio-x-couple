@@ -1,0 +1,27 @@
+name: Publish node pack to Comfy Registry
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "files/custom_nodes/Saya_Couple/pyproject.toml"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: ${{ github.repository_owner == 'alphaziod' }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install comfy-cli
+      - name: Publish
+        working-directory: files/custom_nodes/Saya_Couple
+        env:
+          REGISTRY_ACCESS_TOKEN: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
+        run: comfy node publish --token "$REGISTRY_ACCESS_TOKEN"
