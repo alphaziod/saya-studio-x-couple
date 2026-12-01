@@ -58,18 +58,26 @@ from .couple_imprint_v2 import (
     ROLE_BASE_CLIP,
     ROLE_MODEL_2,
     ROLE_PHASE_MODEL,
-    build_prompts,
     SCHEMA_VERSION,
     SayaCoupleImprintError,
+    background_text,
     build_identity,
+    build_prompts,
     canonical_imprint_json,
     parse_imprint_json,
-    validate_imprint_v2,
     scene_text,
-    background_text,
+    validate_imprint_v2,
+)
+from .couple_imprint_v2 import (
     solo_text as solo_prompt_text,
 )
-from .region_masks import SayaMaskError, attention_weights, derive_background_mask, derive_masks, derive_raw_region_masks
+from .region_masks import (
+    SayaMaskError,
+    attention_weights,
+    derive_background_mask,
+    derive_masks,
+    derive_raw_region_masks,
+)
 from .saya_attention_couple import SayaAttentionCouplePPM
 from .saya_multi_couple import apply_multimask_couple
 

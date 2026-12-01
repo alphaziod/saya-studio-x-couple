@@ -14,9 +14,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import torch
-from torch import nn
-
 from harness import PACK_ROOT, Check, load_pack
+from torch import nn
 
 NODE_PATH = PACK_ROOT / "src" / "nodes" / "saya_multi_couple.py"
 

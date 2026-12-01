@@ -10,12 +10,12 @@ Structure, wiring and every sampler/pass setting are kept. Only these change:
 - private notes in the workflow metadata are dropped.
 """
 
-from pathlib import Path
 import argparse
 import copy
 import json
 import os
 import re
+from pathlib import Path
 
 PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DETAILERS = ["Body", "Head & Hair", "Face", "Full Eyes", "Eyes · One by One", "Breasts", "Hands", "Feet", "Buttocks", "Anus", "Vulva", "Penis", "NSFW"]

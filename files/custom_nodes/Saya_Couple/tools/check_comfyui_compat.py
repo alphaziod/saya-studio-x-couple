@@ -7,13 +7,13 @@ No version number is trusted: every check reads the real source of the target Co
 REQUIRED failures -> exit code 1 (do not install). OPTIONAL failures are only reported.
 """
 
-from pathlib import Path
 import argparse
 import ast
 import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.dirname(HERE)

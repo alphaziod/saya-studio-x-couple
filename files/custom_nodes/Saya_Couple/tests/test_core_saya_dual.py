@@ -8,9 +8,8 @@ import subprocess
 import types
 
 import torch
-from torch import nn
-
 from harness import COMFY_ROOT, Check, load_pack
+from torch import nn
 
 DIM, HEADS, DHEAD, CTX, TOK, HW = 16, 2, 8, 12, 5, (4, 4)
 
@@ -26,8 +25,8 @@ def _head_module():
 def _blocks():
     """(engine module, Saya copy of a stock block, HEAD block with the same weights)."""
     load_pack()
-    from comfy.ldm.modules import attention
     import comfy.ops
+    from comfy.ldm.modules import attention
     from saya_couple.src.engine import dual_attention as new
     from saya_couple.src.nodes import saya_dual_attention as dual
 

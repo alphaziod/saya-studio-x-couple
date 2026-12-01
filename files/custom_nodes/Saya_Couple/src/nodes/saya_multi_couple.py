@@ -12,14 +12,17 @@ import logging
 import re
 
 import torch
+from comfy.ldm.modules import attention
 from nodes import ConditioningCombine, ConditioningConcat, ConditioningSetMask
 
-from comfy.ldm.modules import attention
-
 from .couple_imprint_v2 import DEFAULT_ATTENTION_PARAMS
-from .ownership_anchors import discriminant_anchors, distinctive_anchor_words, hybrid_anchor_words, phrase_anatomy_anchors
+from .ownership_anchors import (
+    discriminant_anchors,
+    distinctive_anchor_words,
+    hybrid_anchor_words,
+    phrase_anatomy_anchors,
+)
 from .saya_dual_attention import enable_dual_attention
-
 
 LOGGER = logging.getLogger(__name__)
 

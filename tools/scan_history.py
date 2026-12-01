@@ -7,7 +7,6 @@ scanned versions: only their source files are read. MultiMaskCouple is assumed i
 custom node, not part of ComfyUI).
 """
 
-from pathlib import Path
 import argparse
 import datetime
 import json
@@ -15,6 +14,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(PKG, "installer"))

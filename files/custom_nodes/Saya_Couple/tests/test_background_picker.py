@@ -79,8 +79,9 @@ def test_background_picker():
 def test_background_picker_unsafe():
     """Fairground rides are out of every draw unless unsafe is on; a locked seed keeps its background otherwise."""
     load_pack()
-    from saya_couple.src.nodes import background_picker as bp
     import random
+
+    from saya_couple.src.nodes import background_picker as bp
 
     c = Check("background_picker_unsafe")
     saved = bp.STOCK_PATHS, bp.HISTORY_PATH, bp.DATA_DIR

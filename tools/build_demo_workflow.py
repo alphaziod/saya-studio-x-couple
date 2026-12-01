@@ -8,13 +8,13 @@ hand. Prompts come from workflows/demo_prompt.json. Nothing personal is copied: 
 settings only.
 """
 
-from pathlib import Path
 import argparse
 import copy
 import json
 import os
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S1_NAME = "Phase 1 · Sampler 1 · Base Generation"

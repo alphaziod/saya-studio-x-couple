@@ -10,7 +10,6 @@ ComfyUI, then run the next tag. Uses workflows/Saya_Couple_Demo_api.json (nodes 
 Images are named <tag>_seed<seed>.png (or <scene>_<tag>_seed<seed>.png); runs.json keeps times.
 """
 
-from pathlib import Path
 import argparse
 import glob
 import json
@@ -20,6 +19,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

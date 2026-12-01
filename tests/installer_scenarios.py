@@ -7,7 +7,6 @@ The clean ComfyUI must be an untouched git checkout (+ MultiMaskCouple and RES4L
 Every scenario runs on its own copy; the given folders are never modified.
 """
 
-from pathlib import Path
 import argparse
 import hashlib
 import json
@@ -16,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAYA = [sys.executable, os.path.join(PKG, "installer", "saya.py")]
@@ -117,7 +117,9 @@ def main():
         # L. upgrade from a 1.x install: the 1.x core patch is applied and recorded -> 2.0 removes it, verify OK, restore OK
         r = copy_tree(a.clean, tmp, "L")
         sys.path.insert(0, os.path.join(PKG, "installer"))
-        from saya_installer import cli as _cli, compat as _compat, patchlib as _patchlib
+        from saya_installer import cli as _cli
+        from saya_installer import compat as _compat
+        from saya_installer import patchlib as _patchlib
         fp = _compat.load_patch(os.path.join(PKG, _compat.LEGACY_ATTENTION_PATCH))
         bdir, state = _cli.new_backup(r, _cli.comfy_identity(r))
         state["saya_version"] = "1.0.2"

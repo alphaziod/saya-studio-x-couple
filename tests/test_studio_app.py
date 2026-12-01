@@ -1,7 +1,7 @@
 """Offline checks of the Saya Studio part of the installer: python3 tests/test_studio_app.py"""
-from pathlib import Path
 import os
 import sys
+from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "installer"))
@@ -42,6 +42,7 @@ for key, fmt in [("arch", "arch"), ("endeavouros", "arch"), ("manjaro", "arch"),
     assert s.detect_format(OSR[key]) == fmt, key
 # os-release parsing from a sample file
 import tempfile
+
 with tempfile.TemporaryDirectory() as d:
     f = os.path.join(d, "os-release")
     Path(f).write_text('NAME="Fedora Linux"\nID=fedora\nPRETTY_NAME="Fedora Linux 42"\n')

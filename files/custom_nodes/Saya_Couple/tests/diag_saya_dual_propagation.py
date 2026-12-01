@@ -26,14 +26,13 @@ from harness import COMFY_ROOT
 
 sys.path.insert(0, str(COMFY_ROOT))
 
+import comfy.options
 import torch
 
-import comfy.options
-
 comfy.options.enable_args_parsing()
+import comfy.sd
 from comfy.ldm.modules import attention
 from comfy.ldm.modules.diffusionmodules import openaimodel
-import comfy.sd
 
 # Local diagnostic: point it at your own SDXL checkpoint and saved Couple workflow.
 CKPT = os.environ.get("SAYA_DIAG_CKPT", "")

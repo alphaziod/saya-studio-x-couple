@@ -18,11 +18,11 @@
 Idempotent: a workflow already migrated is written back unchanged. Every step asserts the shape it expects.
 """
 
-from pathlib import Path
 import copy
 import json
 import sys
 import uuid
+from pathlib import Path
 
 MAIN_PROMPT_TYPES = ("SayaMainPrompt", "SayaMainPromptFR")
 NEW_OUTPUTS = {"SayaMainPrompt": ("prefix", "scene"), "SayaMainPromptFR": ("prefixe", "scene")}

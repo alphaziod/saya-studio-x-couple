@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import json
-import torch
-from PIL import Image, PngImagePlugin
 
+import torch
 from harness import Check, load_pack, sample_v2_imprint_json
+from PIL import Image, PngImagePlugin
 
 
 def _services(tmp_path):
@@ -40,13 +40,13 @@ def _save_phase1(services, root, imprint_json=None):
 
 def test_phase1_native_v2_producer():
     load_pack()
+    from saya_couple.src.nodes.couple_imprint import SayaCoupleImprintPack
     from saya_couple.src.nodes.couple_imprint_v2 import (
         SayaCoupleImprintError,
         SayaCoupleImprintPackV2,
         canonical_imprint_json,
         parse_imprint_json,
     )
-    from saya_couple.src.nodes.couple_imprint import SayaCoupleImprintPack
 
     c = Check("phase1_native_v2_producer")
     _imprint, payload = SayaCoupleImprintPackV2().pack(
@@ -89,15 +89,15 @@ def test_phase1_native_v2_producer():
 
 def test_review_checkpoint_and_phase2_accept_v2(tmp_path):
     services = _services(tmp_path)
+    import nodes
+    from saya_couple.src.nodes import couple_reconstruct as reconstruct_module
     from saya_couple.src.nodes.couple_imprint_v2 import SayaCoupleImprintPackV2
     from saya_couple.src.nodes.couple_reconstruct import (
         SayaCoupleImprintLoad,
         SayaCoupleReconstruct,
     )
-    from saya_couple.src.nodes import couple_reconstruct as reconstruct_module
     from saya_couple.src.nodes.image_phases import SayaImageGenerationReview
     from test_multi_couple import _FakeClip, _FakeModel
-    import nodes
 
     c = Check("review_checkpoint_and_phase2_accept_v2")
     _imprint, payload = SayaCoupleImprintPackV2().pack(
@@ -283,12 +283,13 @@ def test_restart_invalidates_old_phase1(tmp_path):
 def test_imprint_swap_and_v2_security():
     load_pack()
     import json
+
+    from saya_couple.src.nodes.couple_imprint import SayaCoupleImprintPack
     from saya_couple.src.nodes.couple_imprint_v2 import (
         SayaCoupleImprintError,
         SayaCoupleImprintPackV2,
         parse_imprint_json,
     )
-    from saya_couple.src.nodes.couple_imprint import SayaCoupleImprintPack
 
     c = Check("imprint_swap_and_v2_security")
     kwargs = {

@@ -1,8 +1,6 @@
 import torch
 import torch.nn.functional as F
-
 from comfy.utils import repeat_to_batch_size
-
 
 _RGB_TO_LMS = [[0.4122214708, 0.5363325363, 0.0514459929],
                [0.2119034982, 0.6806995451, 0.1073969566],

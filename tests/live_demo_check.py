@@ -8,7 +8,6 @@ then queues ONE generation and saves the result.
 Needs `pip install playwright` (only for this check).
 """
 
-from pathlib import Path
 import argparse
 import io
 import json
@@ -16,6 +15,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 

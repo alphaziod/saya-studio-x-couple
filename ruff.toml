@@ -1,11 +1,15 @@
 # Minimal lint configuration for the Python code outside studio/.
 # Goal: keep imports tidy and catch real mistakes without forcing refactors.
 target-version = "py310"
+line-length = 120
 extend-exclude = ["studio"]
 
 [lint]
 # Codes used in noqa comments that are not enabled here but are meant for stricter runs.
 external = ["BLE001", "E402"]
+ignore = [
+    "F841",     # a few test fixtures keep unused locals on purpose; left untouched
+]
 select = [
     "F",        # pyflakes: unused imports/variables, undefined names
     "I",        # isort: sorted imports

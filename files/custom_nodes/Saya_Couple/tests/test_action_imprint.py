@@ -28,8 +28,14 @@ def test_action_imprint():
 def test_quality_imprint_order():
     """2.2: QUALITY kept apart in the imprint; rebuilt phases read QUALITY first and the background last."""
     load_pack()
-    from saya_couple.src.nodes.couple_imprint_v2 import (SayaCoupleImprintPackV2, background_text, build_prompts,
-                                                         parse_imprint_json, scene_text, solo_text)
+    from saya_couple.src.nodes.couple_imprint_v2 import (
+        SayaCoupleImprintPackV2,
+        background_text,
+        build_prompts,
+        parse_imprint_json,
+        scene_text,
+        solo_text,
+    )
 
     c = Check("quality_imprint_order")
     q = build_prompts(main="garden, roses", person_1="1girl, pink hair", person_2="1girl, horns", negative="",

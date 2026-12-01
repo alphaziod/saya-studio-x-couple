@@ -3,7 +3,6 @@
 Fail-closed: if a required check fails, nothing is modified.
 """
 
-from pathlib import Path
 from __future__ import annotations
 
 import argparse
@@ -16,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 from . import compat, gpu, patchlib, studio_app
 

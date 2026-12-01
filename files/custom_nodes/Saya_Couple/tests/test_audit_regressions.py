@@ -5,7 +5,6 @@ import tempfile
 from pathlib import Path
 
 import torch
-
 from harness import Check, load_pack, sample_v2_imprint_json
 
 
@@ -66,6 +65,7 @@ def test_couple_refuses_stock_core():
     c = Check("audit_couple_refuses_stock_core")
     load_pack()
     import subprocess
+
     from harness import COMFY_ROOT
     from saya_couple.src.nodes import saya_dual_attention as dual
     from test_dual_wiring import _RawModel

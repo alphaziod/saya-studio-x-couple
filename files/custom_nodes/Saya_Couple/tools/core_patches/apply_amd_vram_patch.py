@@ -11,13 +11,13 @@ Policy (AMD GPU under ROCm):
 NVIDIA / CPU: not needed, nothing is changed.
 """
 
-from pathlib import Path
 import argparse
 import glob
 import os
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PATCH = os.path.join(HERE, "amd_vram_safety.patch")

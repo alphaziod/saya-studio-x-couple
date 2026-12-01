@@ -1,10 +1,8 @@
 """Compute nodes: color math, masks, resolution calculators — CPU tensors only."""
 
-import torch
-
-from harness import Check, load_pack
-
 import comfy.model_base
+import torch
+from harness import Check, load_pack
 
 
 class _FakeDiffusionModel:

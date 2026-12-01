@@ -2,11 +2,11 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tarfile
 import tempfile
+from pathlib import Path
 from unittest.mock import patch
 
 sys.dont_write_bytecode = True

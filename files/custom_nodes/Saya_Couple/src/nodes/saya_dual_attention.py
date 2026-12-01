@@ -15,12 +15,11 @@ the operator and the fusion. Every violation raises RuntimeError, there is no pa
 
 from __future__ import annotations
 
-import torch
-from torch import nn
-
-from comfy.ldm.modules import attention
 import comfy.utils
+import torch
+from comfy.ldm.modules import attention
 from comfy.patcher_extension import CallbacksMP
+from torch import nn
 
 from ..engine import dual_attention as engine
 
