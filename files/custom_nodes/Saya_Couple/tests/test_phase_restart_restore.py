@@ -291,13 +291,13 @@ def test_imprint_swap_and_v2_security():
     from saya_couple.src.nodes.couple_imprint import SayaCoupleImprintPack
 
     c = Check("imprint_swap_and_v2_security")
-    kwargs = dict(
-        main_prompt="scene", person_1_prompt="left", person_2_prompt="right",
-        negative_prompt="bad", direction="vertical", split=50, blur=0.0,
-        strength_1=1.0, strength_2=1.0, reference_width=896, reference_height=1152,
-        phase_model_identifier="main.safetensors", base_clip_identifier="main.safetensors",
-        workflow_version="swap-test",
-    )
+    kwargs = {
+        "main_prompt": "scene", "person_1_prompt": "left", "person_2_prompt": "right",
+        "negative_prompt": "bad", "direction": "vertical", "split": 50, "blur": 0.0,
+        "strength_1": 1.0, "strength_2": 1.0, "reference_width": 896, "reference_height": 1152,
+        "phase_model_identifier": "main.safetensors", "base_clip_identifier": "main.safetensors",
+        "workflow_version": "swap-test",
+    }
     node = SayaCoupleImprintPackV2()
     _i, off = node.pack(**kwargs)
     _i, on = node.pack(swap=True, **kwargs)

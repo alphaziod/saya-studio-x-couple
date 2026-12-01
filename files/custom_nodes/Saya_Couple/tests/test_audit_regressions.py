@@ -138,12 +138,12 @@ def test_couple_empty_person_2_refused_in_phase1():
     from saya_couple.src.nodes.couple_imprint_v2 import SayaCoupleImprintError, SayaCoupleImprintPackV2
 
     def pack(person_2, solo):
-        kwargs = dict(
-            main_prompt="scene", person_1_prompt="left", person_2_prompt=person_2, negative_prompt="bad",
-            direction="vertical", split=50, blur=0.0, strength_1=1.0, strength_2=1.0,
-            reference_width=832, reference_height=1216, phase_model_identifier="m.safetensors",
-            base_clip_identifier="m.safetensors", workflow_version="audit",
-        )
+        kwargs = {
+            "main_prompt": "scene", "person_1_prompt": "left", "person_2_prompt": person_2, "negative_prompt": "bad",
+            "direction": "vertical", "split": 50, "blur": 0.0, "strength_1": 1.0, "strength_2": 1.0,
+            "reference_width": 832, "reference_height": 1216, "phase_model_identifier": "m.safetensors",
+            "base_clip_identifier": "m.safetensors", "workflow_version": "audit",
+        }
         if solo is not None:
             kwargs["solo"] = solo
         return SayaCoupleImprintPackV2().pack(**kwargs)

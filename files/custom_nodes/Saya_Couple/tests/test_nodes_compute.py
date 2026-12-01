@@ -166,12 +166,12 @@ def test_resolution_calculators():
 
     c = Check("resolution_calculators")
     calc = SayaResolutionScaleCalculator()
-    kwargs = dict(
-        resolution_preset="Landscape 3:2 · 1536x1024", no_scale=False,
-        scale_from_image=False, aspect_preset_when_not_image="3:2 - Landscape",
-        swap_aspect_when_not_image=False, custom_aspect_width=16,
-        custom_aspect_height=9, mode="FLUX/SDXL (Div8)", custom_divisor=8,
-    )
+    kwargs = {
+        "resolution_preset": "Landscape 3:2 · 1536x1024", "no_scale": False,
+        "scale_from_image": False, "aspect_preset_when_not_image": "3:2 - Landscape",
+        "swap_aspect_when_not_image": False, "custom_aspect_width": 16,
+        "custom_aspect_height": 9, "mode": "FLUX/SDXL (Div8)", "custom_divisor": 8,
+    }
     w, h, wf, hf = calc.calculate(**kwargs)
     c.eq((w, h), (1536, 1024), "fixed preset verbatim")
     c.eq((wf, hf), (1536.0, 1024.0), "float mirrors int")
@@ -210,12 +210,12 @@ def test_attention_couple_regressions():
     base_cond = _fake_cond()
 
     def couple(**overrides):
-        kwargs = dict(
-            model=_FakeModelPatcher(_FakeSDXL),
-            base_cond=base_cond, base_mask=_full_mask(),
-            cond_1=_fake_cond(), mask_1=_full_mask(),
-            cond_2=_fake_cond(), mask_2=_full_mask(),
-        )
+        kwargs = {
+            "model": _FakeModelPatcher(_FakeSDXL),
+            "base_cond": base_cond, "base_mask": _full_mask(),
+            "cond_1": _fake_cond(), "mask_1": _full_mask(),
+            "cond_2": _fake_cond(), "mask_2": _full_mask(),
+        }
         kwargs.update(overrides)
         return node.couple(**kwargs)
 

@@ -71,7 +71,7 @@ def _node():
 
 
 def _inputs():
-    return dict(clip=_FakeClip(), mask_1=_mask(1), mask_2=_mask(0), pos_1=_cond(1.0), neg_1=_cond(0.3), pos_2=_cond(2.0), neg_2=_cond(-0.3), main=_cond(9.0))
+    return {"clip": _FakeClip(), "mask_1": _mask(1), "mask_2": _mask(0), "pos_1": _cond(1.0), "neg_1": _cond(0.3), "pos_2": _cond(2.0), "neg_2": _cond(-0.3), "main": _cond(9.0)}
 
 
 def _leaves(obj):

@@ -177,8 +177,8 @@ def metrics(a, b, region=None, wrong_side=None):
     alpha = (dot / (na * na).clamp_min(1e-12))
     cos_ab = dot / (na * nb).clamp_min(1e-12)
     cos_da = (d * ta).sum(-1) / (d.norm(dim=-1) * na).clamp_min(1e-12)
-    out = dict(rel=float((total / (ta * ta).sum()).sqrt()), norm_ratio=float((nb / na.clamp_min(1e-12)).mean()),
-               cos_ab=float(cos_ab.mean()), alpha=float(alpha.mean()), abs_cos_d_A=float(cos_da.abs().mean()))
+    out = {"rel": float((total / (ta * ta).sum()).sqrt()), "norm_ratio": float((nb / na.clamp_min(1e-12)).mean()),
+               "cos_ab": float(cos_ab.mean()), "alpha": float(alpha.mean()), "abs_cos_d_A": float(cos_da.abs().mean())}
     if region is not None:
         h, w = hw
         col = torch.arange(h * w) % w

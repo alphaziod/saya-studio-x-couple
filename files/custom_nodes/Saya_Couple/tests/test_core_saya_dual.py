@@ -81,7 +81,7 @@ class _Spy:
         new.SAYA_FUSION_MODES[name] = (self.fusion, frozenset({"scale"}))
 
     def fusion(self, m, a, b, ma, mb, scale=None):
-        self.seen = dict(m=m, a=a, b=b, ma=ma, mb=mb, scale=scale)
+        self.seen = {"m": m, "a": a, "b": b, "ma": ma, "mb": mb, "scale": scale}
         return m
 
     def close(self):
