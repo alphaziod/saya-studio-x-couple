@@ -14,7 +14,7 @@ import re
 import torch
 from nodes import ConditioningCombine, ConditioningConcat, ConditioningSetMask
 
-import comfy.ldm.modules.attention as attention
+from comfy.ldm.modules import attention
 
 from .couple_imprint_v2 import DEFAULT_ATTENTION_PARAMS
 from .ownership_anchors import discriminant_anchors, distinctive_anchor_words, hybrid_anchor_words, phrase_anatomy_anchors

@@ -757,7 +757,7 @@ def unload_everything() -> dict[str, Any]:
     before = memory_snapshot()
     errors: list[str] = []
     try:
-        import comfy.model_management as model_management
+        from comfy import model_management
 
         model_management.unload_all_models()
         model_management.soft_empty_cache()

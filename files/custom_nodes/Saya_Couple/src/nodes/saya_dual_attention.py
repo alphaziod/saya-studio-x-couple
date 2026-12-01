@@ -18,7 +18,7 @@ from __future__ import annotations
 import torch
 from torch import nn
 
-import comfy.ldm.modules.attention as attention
+from comfy.ldm.modules import attention
 import comfy.utils
 from comfy.patcher_extension import CallbacksMP
 

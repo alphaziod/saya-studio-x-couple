@@ -183,7 +183,7 @@ def test_m1_lifecycle():
     """M1 (object-patch injection) on a real ModelPatcher: pose / forward / exception / restore, Solo through a patched
     clone, process chaud (a clone dropped without unpatch), prompt change."""
 
-    import comfy.ldm.modules.attention as attention
+    from comfy.ldm.modules import attention
     import comfy.model_patcher
     import comfy.ops
     import comfy.utils

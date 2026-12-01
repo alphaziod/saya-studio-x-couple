@@ -31,8 +31,8 @@ import torch
 import comfy.options
 
 comfy.options.enable_args_parsing()
-import comfy.ldm.modules.attention as attention
-import comfy.ldm.modules.diffusionmodules.openaimodel as openaimodel
+from comfy.ldm.modules import attention
+from comfy.ldm.modules.diffusionmodules import openaimodel
 import comfy.sd
 
 # Local diagnostic: point it at your own SDXL checkpoint and saved Couple workflow.

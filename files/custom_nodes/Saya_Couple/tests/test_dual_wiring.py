@@ -25,7 +25,7 @@ class _RawModel:
 
     def __init__(self, block_class=None):
         load_pack()
-        import comfy.ldm.modules.attention as attention
+        from comfy.ldm.modules import attention
         import comfy.ops
 
         from comfy.ldm.modules.diffusionmodules.openaimodel import UNetModel
@@ -202,7 +202,7 @@ def test_dual_fail_closed_model():
     refused(m, "object patch __class__ (ReSDPatcher style)", "__class__")
     m = _RawModel(); m.object_patches["diffusion_model.__class__"] = object
     refused(m, "object patch on diffusion_model.__class__", "__class__")
-    import comfy.ldm.modules.attention as attention
+    from comfy.ldm.modules import attention
 
     class ReBlock(attention.BasicTransformerBlock):
         pass
