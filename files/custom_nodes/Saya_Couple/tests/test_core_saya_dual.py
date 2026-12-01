@@ -8,9 +8,8 @@ import subprocess
 import types
 
 import torch
-from torch import nn
-
 from harness import COMFY_ROOT, Check, load_pack
+from torch import nn
 
 DIM, HEADS, DHEAD, CTX, TOK, HW = 16, 2, 8, 12, 5, (4, 4)
 
@@ -26,8 +25,8 @@ def _head_module():
 def _blocks():
     """(engine module, Saya copy of a stock block, HEAD block with the same weights)."""
     load_pack()
-    import comfy.ldm.modules.attention as attention
     import comfy.ops
+    from comfy.ldm.modules import attention
     from saya_couple.src.engine import dual_attention as new
     from saya_couple.src.nodes import saya_dual_attention as dual
 
@@ -81,7 +80,7 @@ class _Spy:
         new.SAYA_FUSION_MODES[name] = (self.fusion, frozenset({"scale"}))
 
     def fusion(self, m, a, b, ma, mb, scale=None):
-        self.seen = dict(m=m, a=a, b=b, ma=ma, mb=mb, scale=scale)
+        self.seen = {"m": m, "a": a, "b": b, "ma": ma, "mb": mb, "scale": scale}
         return m
 
     def close(self):
@@ -463,7 +462,7 @@ def test_core_diff_is_isolated():
     """M1: the engine lives in the pack; the Saya copy of a block is a subclass of the stock class whose only addition is
     the hook check; nothing in the pack depends on a patched core (the rollback injection aside)."""
     new, b_new, b_head = _blocks()
-    import comfy.ldm.modules.attention as attention
+    from comfy.ldm.modules import attention
     from harness import PACK_ROOT
     c = Check("core_diff_is_isolated")
     c.ok(new.__file__.startswith(str(PACK_ROOT)), f"engine module in the pack ({new.__file__})")

@@ -4,9 +4,8 @@ import json
 import tempfile
 from pathlib import Path
 
-from PIL import Image, PngImagePlugin
-
 from harness import Check, load_pack
+from PIL import Image, PngImagePlugin
 
 
 def _mod():

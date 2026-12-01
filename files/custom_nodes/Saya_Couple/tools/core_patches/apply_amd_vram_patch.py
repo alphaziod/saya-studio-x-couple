@@ -17,6 +17,7 @@ import os
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PATCH = os.path.join(HERE, "amd_vram_safety.patch")
@@ -40,14 +41,14 @@ def detect_gpu():
     sizes = []
     for f in glob.glob("/sys/class/drm/card*/device/mem_info_vram_total"):
         try:
-            sizes.append(int(open(f).read()) / 1024**3)
+            sizes.append(int(Path(f).read_text()) / 1024**3)
         except OSError:
             pass
     return ("amd", max(sizes)) if sizes else ("none", 0.0)
 
 
 def git_apply(root, *extra):
-    return subprocess.run(["git", "apply", *extra, PATCH], cwd=root, capture_output=True, text=True)
+    return subprocess.run(["git", "apply", *extra, PATCH], cwd=root, capture_output=True, text=True, check=False)
 
 
 def state(root):

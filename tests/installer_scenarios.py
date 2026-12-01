@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAYA = [sys.executable, os.path.join(PKG, "installer", "saya.py")]
@@ -43,7 +44,7 @@ def tree_hash(root):
 def run(args, root, py, env=None, stdin=""):
     e = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     e.update(env or {})
-    r = subprocess.run(SAYA + args + ["--comfyui", root, "--python", py], capture_output=True, text=True, input=stdin, env=e, timeout=1800)
+    r = subprocess.run(SAYA + args + ["--comfyui", root, "--python", py], capture_output=True, text=True, input=stdin, env=e, timeout=1800, check=False)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -64,7 +65,7 @@ def main():
     ap.add_argument("--python", required=True)
     ap.add_argument("--old", help="an incompatible (too old) ComfyUI tree, optional")
     a = ap.parse_args()
-    tested = json.load(open(os.path.join(PKG, "compatibility.json")))["officially_tested"][0]
+    tested = json.loads(Path(os.path.join(PKG, "compatibility.json")).read_text())["officially_tested"][0]
     upstream = {p: sha(os.path.join(a.clean, p)) for p in CORE}
 
     with tempfile.TemporaryDirectory(prefix="saya_scen_") as tmp:
@@ -76,15 +77,15 @@ def main():
         check("A3 model_management.py == tested patched file", sha(os.path.join(r, CORE[1])) == tested["files_patched"][CORE[1]])
         code, out = run(["verify"], r, a.python)
         check("A4 verify RESULT OK", code == 0 and "RESULT        : OK" in out, out[-800:])
-        state1 = json.load(open(os.path.join(r, ".saya_install.json")))
+        state1 = json.loads(Path(os.path.join(r, ".saya_install.json")).read_text())
         code, out = run(["install", "--yes", "--amd", "yes"], r, a.python)
-        state2 = json.load(open(os.path.join(r, ".saya_install.json")))
+        state2 = json.loads(Path(os.path.join(r, ".saya_install.json")).read_text())
         check("A5 re-install idempotent (0 files copied)", code == 0 and "0 copied" in out, out[-600:])
         check("A6 re-install keeps the ORIGINAL backup", state1["backup"] == state2["backup"] and state1["core_files"] == state2["core_files"])
         code, out = run(["restore", "--yes"], r, a.python)
         check("A7 restore exits 0", code == 0, out[-600:])
         check("A8 core byte-identical to before install", all(sha(os.path.join(r, p)) == upstream[p] for p in CORE))
-        g = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=r, capture_output=True, text=True).stdout.strip()
+        g = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=r, capture_output=True, text=True, check=False).stdout.strip()
         check("A9 git sees no tracked change after restore", g == "", g)
         check("A10 custom node removed, install record closed", not os.path.exists(os.path.join(r, "custom_nodes/Saya_Couple")) and not os.path.exists(os.path.join(r, ".saya_install.json")))
         code, out = run(["install", "--yes", "--amd", "no"], r, a.python)
@@ -105,9 +106,9 @@ def main():
         # C. core whose engine entry point is gone (another modification) -> fail closed, nothing touched
         r = copy_tree(a.clean, tmp, "C")
         p = os.path.join(r, CORE[0])
-        txt = open(p, encoding="utf-8").read().replace("n = self.attn2(n, context=context_attn2, value=value_attn2, transformer_options=transformer_options)",
+        txt = Path(p).read_text(encoding="utf-8").replace("n = self.attn2(n, context=context_attn2, value=value_attn2, transformer_options=transformer_options)",
                                                        "n = self.attn2(n, context=context_attn2, value=value_attn2)", 1)
-        open(p, "w", encoding="utf-8").write(txt)
+        Path(p).write_text(txt, encoding="utf-8")
         before = tree_hash(r)
         code, out = run(["install", "--yes"], r, a.python)
         check("C1 modified core -> UNSUPPORTED, exit != 0", code != 0 and "UNSUPPORTED" in out, out[-600:])
@@ -116,16 +117,20 @@ def main():
         # L. upgrade from a 1.x install: the 1.x core patch is applied and recorded -> 2.0 removes it, verify OK, restore OK
         r = copy_tree(a.clean, tmp, "L")
         sys.path.insert(0, os.path.join(PKG, "installer"))
-        from saya_installer import cli as _cli, compat as _compat, patchlib as _patchlib
+        from saya_installer import cli as _cli
+        from saya_installer import compat as _compat
+        from saya_installer import patchlib as _patchlib
         fp = _compat.load_patch(os.path.join(PKG, _compat.LEGACY_ATTENTION_PATCH))
         bdir, state = _cli.new_backup(r, _cli.comfy_identity(r))
         state["saya_version"] = "1.0.2"
         _cli.backup_file(r, state, CORE[0], "saya_core")
-        patched = _patchlib.apply_to_text(open(os.path.join(r, CORE[0]), encoding="utf-8", newline="").read(), fp)
-        open(os.path.join(r, CORE[0]), "w", encoding="utf-8", newline="").write(patched)
+        with open(os.path.join(r, CORE[0]), encoding="utf-8", newline="") as handle:
+            patched = _patchlib.apply_to_text(handle.read(), fp)
+        with open(os.path.join(r, CORE[0]), "w", encoding="utf-8", newline="") as handle:
+            handle.write(patched)
         state["core_files"][CORE[0]]["sha256_after"] = sha(os.path.join(r, CORE[0]))
         os.makedirs(os.path.join(r, "custom_nodes", "Saya_Couple", "core_patch"), exist_ok=True)
-        open(os.path.join(r, "custom_nodes", "Saya_Couple", "core_patch", "old.patch"), "w").write("legacy file of 1.x\n")
+        Path(os.path.join(r, "custom_nodes", "Saya_Couple", "core_patch", "old.patch")).write_text("legacy file of 1.x\n")
         state["node_dir"]["files"]["custom_nodes/Saya_Couple/core_patch/old.patch"] = sha(os.path.join(r, "custom_nodes", "Saya_Couple", "core_patch", "old.patch"))
         _cli.save_state(r, state)
         check("L0 precondition: 1.x patch applied and recorded", sha(os.path.join(r, CORE[0])) == tested["files_patched_legacy"][CORE[0]])

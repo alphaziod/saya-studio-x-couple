@@ -21,10 +21,11 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.abspath(a.comfyui))
 os.chdir(a.comfyui)
 
+import comfy.ldm.modules.attention as C  # noqa: E402  (stock core: the blocks)
+import comfy.ops  # noqa: E402
 import torch  # noqa: E402
 from torch import nn  # noqa: E402
-import comfy.ops  # noqa: E402
-import comfy.ldm.modules.attention as C  # noqa: E402  (stock core: the blocks)
+
 # the pack's test harness: the installed pack, or this repository's copy (--pack to force one)
 _pack = a.pack or next((d for d in (os.path.join(a.comfyui, "custom_nodes", "Saya_Couple"),
                                     os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "files", "custom_nodes", "Saya_Couple"))
@@ -34,6 +35,7 @@ if _pack is None:
 os.environ.setdefault("SAYA_COMFYUI_ROOT", os.path.abspath(a.comfyui))
 sys.path.insert(0, os.path.join(_pack, "tests"))
 import harness  # noqa: E402
+
 harness.load_pack()
 from saya_couple.src.engine import dual_attention as A  # noqa: E402  (2.0: the engine lives in the pack)
 from saya_couple.src.nodes import saya_dual_attention as D  # noqa: E402

@@ -3,7 +3,6 @@
 import json
 
 import torch
-
 from harness import Check, load_pack
 
 BUDGET = 4032

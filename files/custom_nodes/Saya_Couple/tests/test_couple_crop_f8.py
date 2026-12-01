@@ -1,7 +1,6 @@
 """crop_mask_to_tile (attention_couple.common): per-tile slice, not a full-frame squash."""
 
 import torch
-
 from harness import Check, load_pack
 
 

@@ -68,8 +68,8 @@ def _mask(cm, out, node, latent_hw=(16, 24)):
     import torch
 
     cond_a, cond_b, _solo, _neg, mask_a, mask_b, _regional = out
-    common = dict(weight=1.0, region_bleed=0.0, region_bleed_start_step=0, weight_scheduler="constant",
-                  start_step=0, mask_type="boolean", edge_width=0, invert_mask=False)
+    common = {"weight": 1.0, "region_bleed": 0.0, "region_bleed_start_step": 0, "weight_scheduler": "constant",
+                  "start_step": 0, "mask_type": "boolean", "edge_width": 0, "invert_mask": False}
     if node == "ClownRegionalConditioning_AB":
         cond = cm.ClownRegionalConditioning_AB().main(conditioning_A=cond_a, conditioning_B=cond_b,
                                                       mask_A=mask_a, mask_B=mask_b, end_step=-1, **common)[0]

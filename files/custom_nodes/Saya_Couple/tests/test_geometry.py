@@ -1,7 +1,6 @@
 """Geometry services: latent grid derivation and image tensor contracts."""
 
 import torch
-
 from harness import Check, load_pack
 
 

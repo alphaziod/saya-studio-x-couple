@@ -26,14 +26,13 @@ from harness import COMFY_ROOT
 
 sys.path.insert(0, str(COMFY_ROOT))
 
+import comfy.options
 import torch
 
-import comfy.options
-
 comfy.options.enable_args_parsing()
-import comfy.ldm.modules.attention as attention
-import comfy.ldm.modules.diffusionmodules.openaimodel as openaimodel
 import comfy.sd
+from comfy.ldm.modules import attention
+from comfy.ldm.modules.diffusionmodules import openaimodel
 
 # Local diagnostic: point it at your own SDXL checkpoint and saved Couple workflow.
 CKPT = os.environ.get("SAYA_DIAG_CKPT", "")
@@ -52,7 +51,7 @@ if not CKPT:
 
 
 def prompts():
-    nodes = {n["id"]: n for n in json.load(open(WORKFLOW))["nodes"]}
+    nodes = {n["id"]: n for n in json.loads(Path(WORKFLOW).read_text())["nodes"]}
     return {name: nodes[nid]["widgets_values"][0] for name, nid in (("main", 144), ("p1", 807), ("p2", 808))}
 
 
@@ -177,8 +176,8 @@ def metrics(a, b, region=None, wrong_side=None):
     alpha = (dot / (na * na).clamp_min(1e-12))
     cos_ab = dot / (na * nb).clamp_min(1e-12)
     cos_da = (d * ta).sum(-1) / (d.norm(dim=-1) * na).clamp_min(1e-12)
-    out = dict(rel=float((total / (ta * ta).sum()).sqrt()), norm_ratio=float((nb / na.clamp_min(1e-12)).mean()),
-               cos_ab=float(cos_ab.mean()), alpha=float(alpha.mean()), abs_cos_d_A=float(cos_da.abs().mean()))
+    out = {"rel": float((total / (ta * ta).sum()).sqrt()), "norm_ratio": float((nb / na.clamp_min(1e-12)).mean()),
+               "cos_ab": float(cos_ab.mean()), "alpha": float(alpha.mean()), "abs_cos_d_A": float(cos_da.abs().mean())}
     if region is not None:
         h, w = hw
         col = torch.arange(h * w) % w

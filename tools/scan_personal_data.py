@@ -8,7 +8,6 @@ Public-facing files (README, docs, workflows) are also checked for explicit word
 """
 
 import argparse
-import json
 import os
 import re
 import sys
@@ -44,7 +43,8 @@ def main():
     a = ap.parse_args()
     private = []
     if a.private:
-        private = [l.strip() for l in open(os.path.expanduser(a.private), encoding="utf-8") if l.strip()]
+        with open(os.path.expanduser(a.private), encoding="utf-8") as handle:
+            private = [l.strip() for l in handle if l.strip()]
     findings = []
     for dirpath, dirs, files in os.walk(PKG):
         # Build outputs of Saya Studio (studio/) are never committed.

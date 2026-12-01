@@ -15,6 +15,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
@@ -67,7 +68,7 @@ def main():
     ap.add_argument("--models", help="MODEL_1,MODEL_2 checkpoint names to select in the loaders, like a user would")
     ap.add_argument("--save-api", help="also write the API-format prompt produced by the frontend")
     a = ap.parse_args()
-    wf = json.load(open(a.workflow, encoding="utf-8"))
+    wf = json.loads(Path(a.workflow).read_text(encoding="utf-8"))
     with sync_playwright() as p:
         kw = {"args": ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"]}
         if a.chromium:
@@ -99,7 +100,7 @@ def main():
     print(f"API prompt: {len(api)} executable nodes")
     ok = not info["missing"]
     if a.save_api:
-        json.dump(public_api, open(a.save_api, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+        Path(a.save_api).write_text(json.dumps(public_api, indent=1, ensure_ascii=False), encoding="utf-8")
         print("API prompt (public, placeholders) written to", a.save_api)
     if a.models:
         diffs = [(k, f) for k in api for f in api[k]["inputs"] if api[k]["inputs"][f] != public_api.get(k, {}).get("inputs", {}).get(f)]
@@ -107,7 +108,7 @@ def main():
         print(f"model selection changed only ckpt_name: {only_ckpt}  ({diffs})")
         ok &= only_ckpt
     if a.reference:
-        same, rows = compare(api, json.load(open(a.reference, encoding="utf-8")))
+        same, rows = compare(api, json.loads(Path(a.reference).read_text(encoding="utf-8")))
         print("Shark dual core vs reference:")
         print("\n".join(rows))
         print("Shark dual core:", "IDENTICAL" if same else "DIFFERENT")

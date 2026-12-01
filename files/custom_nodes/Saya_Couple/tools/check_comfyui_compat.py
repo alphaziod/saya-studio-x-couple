@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.dirname(HERE)
@@ -95,7 +96,7 @@ def pack_requirements():
                 continue
             path = os.path.join(dirpath, f)
             where = os.path.relpath(path, PACK)
-            tree = ast.parse(open(path, encoding="utf-8").read())
+            tree = ast.parse(Path(path).read_text(encoding="utf-8"))
             aliases = {}
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
@@ -126,7 +127,7 @@ def pack_requirements():
 
 def check_patch(root, patch):
     def run(*extra):
-        return subprocess.run(["git", "apply", *extra, patch], cwd=root, capture_output=True, text=True).returncode == 0
+        return subprocess.run(["git", "apply", *extra, patch], cwd=root, capture_output=True, text=True, check=False).returncode == 0
     if run("--reverse", "--check"):
         return True, "already applied"
     if run("--check"):

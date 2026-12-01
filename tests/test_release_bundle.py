@@ -2,11 +2,11 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tarfile
 import tempfile
+from pathlib import Path
 from unittest.mock import patch
 
 sys.dont_write_bytecode = True
@@ -46,14 +46,14 @@ with tempfile.TemporaryDirectory(prefix='saya-release-test-') as tmp:
         ['install','--what','both','--comfyui','/example/Comfy UI']), (['studio','--dry-run'],['studio','--dry-run']),
         (['--update'],['update']), (['--update','--dry-run','--force-update'],['update','--dry-run','--force-update']),
         (['update','--yes'],['update','--yes'])]:
-        result = subprocess.run(['sh', str(launcher), *args], env=env, capture_output=True, text=True)
+        result = subprocess.run(['sh', str(launcher), *args], env=env, capture_output=True, text=True, check=False)
         assert result.returncode == 0, result.stderr
         forwarded = argsfile.read_text().splitlines()
         assert forwarded[0].endswith('/installer/saya.py') and forwarded[1:] == expected, forwarded
         assert not list(tempdir.iterdir()), 'temporary files must be removed'
     argsfile.unlink()
     archive.write_bytes(b'corrupted download')
-    result = subprocess.run(['sh', str(launcher), '--what', 'app'], env=env, capture_output=True, text=True)
+    result = subprocess.run(['sh', str(launcher), '--what', 'app'], env=env, capture_output=True, text=True, check=False)
     assert result.returncode != 0 and not argsfile.exists(), 'checksum mismatch must prevent execution'
     assert not list(tempdir.iterdir())
     with patch('sys.stdin.isatty', return_value=True):

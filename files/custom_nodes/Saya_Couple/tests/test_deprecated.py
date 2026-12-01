@@ -18,8 +18,8 @@ class _Warnings(logging.Handler):
 
 def test_deprecated_nodes():
     pack = load_pack()
-    import saya_couple.registry as registry
-    from saya_couple.src.nodes import image_phases, saya_resolution_scale
+    from saya_couple import registry
+    from saya_couple.src.nodes import image_phases, saya_resolution_scale  # noqa: F401 (registers the module)
 
     c = Check("deprecated_nodes")
     names = list(registry.DEPRECATED)

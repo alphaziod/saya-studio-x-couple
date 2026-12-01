@@ -15,6 +15,7 @@ import copy
 import json
 import os
 import re
+from pathlib import Path
 
 PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DETAILERS = ["Body", "Head & Hair", "Face", "Full Eyes", "Eyes · One by One", "Breasts", "Hands", "Feet", "Buttocks", "Anus", "Vulva", "Penis", "NSFW"]
@@ -69,8 +70,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", required=True)
     a = ap.parse_args()
-    wf = copy.deepcopy(json.load(open(a.source, encoding="utf-8")))
-    prompts = json.load(open(os.path.join(PKG, "workflows", "demo_prompt.json"), encoding="utf-8"))
+    wf = copy.deepcopy(json.loads(Path(a.source).read_text(encoding="utf-8")))
+    prompts = json.loads(Path(os.path.join(PKG, "workflows", "demo_prompt.json")).read_text(encoding="utf-8"))
     # 2.0 grammar: MAIN (SayaMainPrompt node: prefix + background) / ACTION / P1 / P2 (identity + a separate anatomy text, emptied here) / NEGATIVE.
     by_title = {"Prompt · Base Scene": "MAIN", "Prompt · Person 1": "P1", "Prompt · Person 2": "P2", "Prompt · Negative": "NEGATIVE",
                 "Prompt · Action": "ACTION", "Prompt · Anatomy P1": "", "Prompt · Anatomy P2": "",
@@ -200,7 +201,7 @@ def main():
         key = {"Head & Hair": "head-hair", "Full Eyes": "full-eyes", "Eyes · One by One": "eyes-one-by-one"}.get(name, name.lower())
         text = text.replace(f"saya-model-hub-detailers-selector-{key}\"", f"saya-model-hub-detailers-selector-detailer-{i}\"")
     out = os.path.join(PKG, "workflows", "Saya_Couple_Full.json")
-    open(out, "w", encoding="utf-8").write(text)
+    Path(out).write_text(text, encoding="utf-8")
     print(changed)
     print("wrote", out)
 

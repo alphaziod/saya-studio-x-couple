@@ -176,9 +176,9 @@ def test_detailer_crop_straddling_p1_p2():
     load_pack()
     restore = _install_impact_stub()
     try:
+        import torch
         from saya_couple.src.nodes.detailer import _build_couple_crop_hook
         from saya_couple.src.ppm_vendor.attention_couple.common import crop_mask_to_tile
-        import torch
 
         c = Check("detailer_crop_straddling_p1_p2")
         # P1/P2 split at x=100 on a 200x100 canvas; the seg's crop straddles it.
@@ -414,8 +414,8 @@ def test_detailer_crop_extra_seg_is_desync():
 
 
 def _run_detail(wildcard, detailer_hook=None):
-    from saya_couple.src.nodes.detailer import SayaDuoSegsDetail
     from impact.impact_pack import DetailerForEach  # the stub
+    from saya_couple.src.nodes.detailer import SayaDuoSegsDetail
 
     DetailerForEach.calls.clear()
     segs = ((40, 80), [_Seg([0, 0, 40, 40], [0, 0, 40, 40])])

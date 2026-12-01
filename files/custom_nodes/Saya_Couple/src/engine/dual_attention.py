@@ -17,7 +17,6 @@ import os
 
 import torch
 import torch.nn.functional as F
-
 from comfy.ldm.modules.attention import optimized_attention
 
 SAYA_LOCKED_DELTA_EPS = 1e-6

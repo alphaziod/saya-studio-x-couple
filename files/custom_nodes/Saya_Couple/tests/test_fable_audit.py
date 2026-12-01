@@ -13,7 +13,6 @@ from __future__ import annotations
 import logging
 
 import torch
-
 from harness import Check, load_pack
 from test_hidream_reconstruct import _imprint
 
@@ -182,12 +181,11 @@ def test_multimask_couple_missing_is_a_clear_error():
 def test_m1_lifecycle():
     """M1 (object-patch injection) on a real ModelPatcher: pose / forward / exception / restore, Solo through a patched
     clone, process chaud (a clone dropped without unpatch), prompt change."""
-    import os
 
-    import comfy.ldm.modules.attention as attention
     import comfy.model_patcher
     import comfy.ops
     import comfy.utils
+    from comfy.ldm.modules import attention
     from torch import nn
 
     load_pack()
@@ -285,6 +283,7 @@ def test_vae_fallback_is_logged():
 def test_blur_is_shared():
     """P-E D6: SayaSplitMask's blur is region_masks.gaussian_pixel_sigma_blur, bit-identical to the historic copy."""
     import math
+
     from torch.nn import functional
 
     load_pack()
@@ -341,9 +340,9 @@ def test_invariant_i8_engine_state_lifecycle():
     derives its masks from the existing map (nearest resize); a call at a HIGHER sigma starts a new state (static split
     until the map exists); the capture empties the state."""
     load_pack()
+    import test_core_saya_dual as T
     from saya_couple.src.engine import dual_attention as new
     from saya_couple.src.nodes import ownership_map as om
-    import test_core_saya_dual as T
 
     c = Check("invariant_i8_engine_state_lifecycle")
     _, b_new, _ = T._blocks()

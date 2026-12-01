@@ -15,7 +15,6 @@ import re
 from pathlib import Path
 from typing import Any
 
-
 CATEGORIES = ["horror", "cozy", "dream", "feerique", "strange", "nature", "house", "city", "night", "water",
               "beach", "winter", "desert", "ruins", "temple", "castle", "space", "tech", "industrial", "luxury",
               "forest", "mountain", "cave", "garden", "sky", "rain", "autumn", "tropical", "underground", "gothic",

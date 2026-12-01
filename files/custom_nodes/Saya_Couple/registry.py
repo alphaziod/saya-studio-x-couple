@@ -14,15 +14,34 @@ from __future__ import annotations
 
 from typing import Any
 
+from .src.duo_geometry.nodes import SayaDuoTiledUpscale
+from .src.duo_geometry.usdu_pass_node import SayaCoupleUSDUPass
+from .src.nodes.background_picker import SayaBackgroundPicker
 from .src.nodes.chroma_anchor import SayaChromaAnchor
-from .src.nodes.naturalize_postprocess import SayaNaturalizePostProcess
+from .src.nodes.couple_context import SayaCoupleContextInspect, SayaCoupleContextLoad
+from .src.nodes.couple_hidream_reconstruct import SayaCoupleHiDreamReconstruct
+from .src.nodes.couple_imprint import SayaCoupleImprintPack, SayaCoupleImprintUnpack
+from .src.nodes.couple_imprint_resolve import SayaCoupleImprintResolve
+from .src.nodes.couple_imprint_v2 import SayaCoupleImprintPackV2
+from .src.nodes.couple_reconstruct import (
+    SayaCoupleCheckpointIdentities,
+    SayaCoupleImprintDerive,
+    SayaCoupleImprintLoad,
+    SayaCoupleImprintRetarget,
+    SayaCoupleReconstruct,
+    SayaLazyBooleanSelect,
+    SayaLazyModelSelect,
+    SayaValueToString,
+)
+from .src.nodes.deprecated import deprecate
+from .src.nodes.detailer import SayaDuoSegsDetail
 from .src.nodes.hidream_lora import SayaHiDreamLoraLoader, SayaHiDreamLoraSettings
+from .src.nodes.hidream_safe_scale import SayaHiDreamSafeScale
 from .src.nodes.hidream_shadow_control import SayaHiDreamShadowControlMask
+from .src.nodes.hires_fix_resize import SayaHiresFixResize
+from .src.nodes.hires_fix_target import SayaHiresFixTarget
 from .src.nodes.image_phases import (
     SayaImageGenerationReview,
-    SayaImagePhaseCheckpointLoad,
-    SayaImagePhaseCheckpointStop,
-    SayaImagePhaseController,
     SayaImagePhase1Stop,
     SayaImagePhase2Load,
     SayaImagePhase2Stop,
@@ -34,50 +53,31 @@ from .src.nodes.image_phases import (
     SayaImagePhase5Stop,
     SayaImagePhase6Load,
     SayaImagePhase6Stop,
+    SayaImagePhaseCheckpointLoad,
+    SayaImagePhaseCheckpointStop,
+    SayaImagePhaseController,
     SayaLazyCheckpointLoader,
 )
+from .src.nodes.latent_shape import SayaDuoLatentShape
+from .src.nodes.lora_family_filter import SayaLoraFamilyFilter
+from .src.nodes.main_prompt import SayaMainPrompt, SayaMainPromptFR
+from .src.nodes.naturalize_postprocess import SayaNaturalizePostProcess
+from .src.nodes.ownership_map import SayaOwnershipMapCapture
+from .src.nodes.ppm_masks import SayaPPMMasks
+from .src.nodes.region_masks import SayaCoupleRegionMasks
 from .src.nodes.sampling_config import SayaKSamplerConfig
+from .src.nodes.saya_attention_couple import SayaAttentionCouplePPM
+from .src.nodes.saya_family_save import SayaFamilySave
+from .src.nodes.saya_multi_couple import SayaMultiCouple
 from .src.nodes.saya_resolution_scale import (
     SayaNear4KTargetCalculator,
     SayaResolutionScaleCalculator,
     SayaUpscalePresetModelLoader,
     SayaUpscaleTargetCalculator,
 )
-from .src.nodes.detailer import SayaDuoSegsDetail
-from .src.nodes.latent_shape import SayaDuoLatentShape
-from .src.nodes.ppm_masks import SayaPPMMasks
-from .src.nodes.saya_attention_couple import SayaAttentionCouplePPM
-from .src.nodes.saya_multi_couple import SayaMultiCouple
-from .src.nodes.ownership_map import SayaOwnershipMapCapture
-from .src.nodes.background_picker import SayaBackgroundPicker
-from .src.nodes.lora_family_filter import SayaLoraFamilyFilter
-from .src.nodes.main_prompt import SayaMainPrompt, SayaMainPromptFR
 from .src.nodes.saya_split_mask import SayaSplitMask
 from .src.nodes.saya_upscale_mode import SayaUpscaleMode
-from .src.nodes.couple_imprint import SayaCoupleImprintPack, SayaCoupleImprintUnpack
-from .src.nodes.couple_imprint_v2 import SayaCoupleImprintPackV2
-from .src.nodes.couple_imprint_resolve import SayaCoupleImprintResolve
-from .src.nodes.couple_hidream_reconstruct import SayaCoupleHiDreamReconstruct
-from .src.nodes.hidream_safe_scale import SayaHiDreamSafeScale
-from .src.nodes.hires_fix_resize import SayaHiresFixResize
 from .src.nodes.warmup_gate import SayaWarmupGate
-from .src.nodes.hires_fix_target import SayaHiresFixTarget
-from .src.nodes.couple_reconstruct import (
-    SayaCoupleCheckpointIdentities,
-    SayaCoupleImprintDerive,
-    SayaCoupleImprintLoad,
-    SayaCoupleImprintRetarget,
-    SayaCoupleReconstruct,
-    SayaLazyBooleanSelect,
-    SayaLazyModelSelect,
-    SayaValueToString,
-)
-from .src.nodes.region_masks import SayaCoupleRegionMasks
-from .src.nodes.couple_context import SayaCoupleContextInspect, SayaCoupleContextLoad
-from .src.nodes.saya_family_save import SayaFamilySave
-from .src.duo_geometry.nodes import SayaDuoTiledUpscale
-from .src.duo_geometry.usdu_pass_node import SayaCoupleUSDUPass
-from .src.nodes.deprecated import deprecate
 
 # P-C (2026-10-05): types absent from the reference workflow, kept loadable under saya/deprecated (see deprecated.py).
 DEPRECATED = {

@@ -38,7 +38,8 @@ from typing import Any, Callable
 import torch
 
 from . import conditioning_cache as cache
-from .couple_imprint_v2 import SayaCoupleImprintError, scene_text, solo_text as solo_prompt_text, validate_imprint_v2
+from .couple_imprint_v2 import SayaCoupleImprintError, scene_text, validate_imprint_v2
+from .couple_imprint_v2 import solo_text as solo_prompt_text
 from .region_masks import SayaMaskError, apply_ownership_map, region_mask_rect, regions_from_geometry
 
 #: HiDream VAE factor: pixel = latent * 8.

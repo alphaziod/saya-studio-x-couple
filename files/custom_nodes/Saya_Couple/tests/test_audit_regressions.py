@@ -5,7 +5,6 @@ import tempfile
 from pathlib import Path
 
 import torch
-
 from harness import Check, load_pack, sample_v2_imprint_json
 
 
@@ -66,11 +65,12 @@ def test_couple_refuses_stock_core():
     c = Check("audit_couple_refuses_stock_core")
     load_pack()
     import subprocess
+
     from harness import COMFY_ROOT
     from saya_couple.src.nodes import saya_dual_attention as dual
     from test_dual_wiring import _RawModel
 
-    diff = subprocess.run(["git", "diff", "--name-only", "--", "comfy/ldm/modules/attention.py"], cwd=COMFY_ROOT, capture_output=True, text=True).stdout.split()
+    diff = subprocess.run(["git", "diff", "--name-only", "--", "comfy/ldm/modules/attention.py"], cwd=COMFY_ROOT, capture_output=True, text=True, check=False).stdout.split()
     c.eq(diff, [], "comfy/ldm/modules/attention.py is stock (no Saya core patch)")
     c.ok("saya_dual_attn2" not in dir(dual.attention), "the core carries no Saya engine")
     mask = torch.ones(8, 8)
@@ -138,12 +138,12 @@ def test_couple_empty_person_2_refused_in_phase1():
     from saya_couple.src.nodes.couple_imprint_v2 import SayaCoupleImprintError, SayaCoupleImprintPackV2
 
     def pack(person_2, solo):
-        kwargs = dict(
-            main_prompt="scene", person_1_prompt="left", person_2_prompt=person_2, negative_prompt="bad",
-            direction="vertical", split=50, blur=0.0, strength_1=1.0, strength_2=1.0,
-            reference_width=832, reference_height=1216, phase_model_identifier="m.safetensors",
-            base_clip_identifier="m.safetensors", workflow_version="audit",
-        )
+        kwargs = {
+            "main_prompt": "scene", "person_1_prompt": "left", "person_2_prompt": person_2, "negative_prompt": "bad",
+            "direction": "vertical", "split": 50, "blur": 0.0, "strength_1": 1.0, "strength_2": 1.0,
+            "reference_width": 832, "reference_height": 1216, "phase_model_identifier": "m.safetensors",
+            "base_clip_identifier": "m.safetensors", "workflow_version": "audit",
+        }
         if solo is not None:
             kwargs["solo"] = solo
         return SayaCoupleImprintPackV2().pack(**kwargs)

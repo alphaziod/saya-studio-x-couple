@@ -7,8 +7,8 @@ from pathlib import Path
 from typing import Any, Self
 
 from ..services.image_phases import (
-    atomic_write_json,
     DETAILERS,
+    atomic_write_json,
     checkpoint_paths,
     emit_phase_complete,
     load_validated_source,

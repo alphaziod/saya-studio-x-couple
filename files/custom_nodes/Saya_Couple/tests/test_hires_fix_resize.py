@@ -1,7 +1,6 @@
 """SayaHiresFixResize: identity / model upscaler then exact Lanczos / Lanczos only; never a resize before the model upscaler."""
 
 import torch
-
 from harness import Check, load_pack
 
 

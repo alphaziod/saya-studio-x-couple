@@ -1,9 +1,8 @@
 from typing import Any, Callable
 
-import torch
-
 import comfy.conds
 import comfy.patcher_extension
+import torch
 from comfy.model_patcher import ModelPatcher
 
 WRAPPER_KEY = "ppm_negpip_anima"

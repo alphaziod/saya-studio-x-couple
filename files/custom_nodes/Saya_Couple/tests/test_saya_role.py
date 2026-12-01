@@ -1,11 +1,8 @@
 """Additive ``saya_role`` tEXt chunk on phase_N PNGs: format, lineage, imprint untouched."""
 
 import json
-import tempfile
-from pathlib import Path
 
 import torch
-
 from harness import Check, load_pack, sample_v2_imprint_json
 from test_family_save import png_text_chunks
 

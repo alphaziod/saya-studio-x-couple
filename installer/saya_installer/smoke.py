@@ -31,9 +31,9 @@ try:
     out["gain"] = getattr(E, "SAYA_LOCKED_DELTA_PERSON_GAIN", None)
     out["fusion_modes"] = sorted(getattr(E, "SAYA_FUSION_MODES", {}))
 
+    import comfy.ops
     import torch
     from torch import nn
-    import comfy.ops
     torch.manual_seed(0)
     block = A.BasicTransformerBlock(16, 2, 8, context_dim=12, operations=comfy.ops.disable_weight_init)
     for p in block.parameters():

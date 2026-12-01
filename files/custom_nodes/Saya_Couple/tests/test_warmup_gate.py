@@ -1,7 +1,6 @@
 """SayaWarmupGate: the original latent goes through untouched; the discarded warm-up output is never used."""
 
 import torch
-
 from harness import Check, load_pack
 
 

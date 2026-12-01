@@ -1,16 +1,15 @@
 import itertools
 from typing import Any, Callable
 
-import torch
-from torch.types import Device
-
 import comfy.patcher_extension
+import torch
 from comfy.ldm.cosmos.predict2 import Attention as CosmosAttention
 from comfy.ldm.cosmos.predict2 import MiniTrainDIT
 from comfy.model_patcher import ModelPatcher
 from comfy.patcher_extension import WrapperExecutor
 from comfy.sampler_helpers import convert_cond
 from comfy.samplers import CFGGuider, process_conds
+from torch.types import Device
 
 from ..negpip.anima_negpip import COND_NEGPIP_MASK_KEY, NEGPIP_MASK_KEY
 from .common import COND, UNCOND, CondLike, lcm_for_list, reshape_mask

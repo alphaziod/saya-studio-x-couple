@@ -22,6 +22,7 @@ import copy
 import json
 import sys
 import uuid
+from pathlib import Path
 
 MAIN_PROMPT_TYPES = ("SayaMainPrompt", "SayaMainPromptFR")
 NEW_OUTPUTS = {"SayaMainPrompt": ("prefix", "scene"), "SayaMainPromptFR": ("prefixe", "scene")}
@@ -149,8 +150,8 @@ def _quality_and_scene(wf, root, links, couple_sg, multi, instance, new_link):
 def main():
     src, dst = sys.argv[1], sys.argv[2]
     indent = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-    wf = migrate(json.load(open(src, encoding="utf-8")))
-    open(dst, "w", encoding="utf-8").write(json.dumps(wf, ensure_ascii=False, indent=indent))
+    wf = migrate(json.loads(Path(src).read_text(encoding="utf-8")))
+    Path(dst).write_text(json.dumps(wf, ensure_ascii=False, indent=indent), encoding="utf-8")
     print("wrote", dst)
 
 

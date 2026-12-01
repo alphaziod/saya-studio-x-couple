@@ -6,10 +6,9 @@
 # Only interface difference: this is a V1 node (INPUT_TYPES) with explicit cond/mask
 # pairs cond_1..cond_3 / mask_1..mask_3 — the official node generates them dynamically (up to 50).
 
-import torch
-
 import comfy.model_management
-from comfy.model_base import Anima, BaseModel, CosmosPredict2, SDXL, SDXLRefiner
+import torch
+from comfy.model_base import SDXL, Anima, BaseModel, CosmosPredict2, SDXLRefiner
 from comfy.model_patcher import ModelPatcher
 
 from ..ppm_vendor.attention_couple.common import CondLike

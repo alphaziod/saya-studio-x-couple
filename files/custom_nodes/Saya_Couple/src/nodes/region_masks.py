@@ -38,7 +38,7 @@ import math
 from typing import Any
 
 import torch
-import torch.nn.functional as functional
+from torch.nn import functional
 
 from .couple_imprint_v2 import (
     FEATHER_AXIS_FRACTION,

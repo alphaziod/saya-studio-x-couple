@@ -19,6 +19,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -72,15 +73,15 @@ def main():
     ap.add_argument("--themes", default=os.path.join(PKG, "tests", "themes_v1.json"))
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    api = json.load(open(a.api, encoding="utf-8"))
+    api = json.loads(Path(a.api).read_text(encoding="utf-8"))
     ids = {k: node_by_title(api, k) for k in ("MAIN", "P1", "P2", "NEGATIVE")}
     runs_f = os.path.join(a.out, "runs.json")
-    runs = json.load(open(runs_f)) if os.path.exists(runs_f) else {}
+    runs = json.loads(Path(runs_f).read_text()) if os.path.exists(runs_f) else {}
     jobs = []
     if a.mode == "rng":
         jobs.append((f"{a.tag}", api))
     else:
-        t = json.load(open(a.themes, encoding="utf-8"))
+        t = json.loads(Path(a.themes).read_text(encoding="utf-8"))
         for sc in t["scenes"]:
             p = json.loads(json.dumps(api))
             p[ids["MAIN"]]["inputs"]["text"] = t["common_main_head"] + sc["main"] + t["common_main_tail"]
@@ -94,7 +95,7 @@ def main():
             name = f"{prefix}_seed{seed}"
             dt = generate(a.url, p, seed, os.path.join(a.out, name + ".png"))
             runs[name] = {"seed": seed, "time_s": dt}
-            json.dump(runs, open(runs_f, "w"), indent=1)
+            Path(runs_f).write_text(json.dumps(runs, indent=1))
             print(f"{name}  {dt}s", flush=True)
     print("DONE")
 

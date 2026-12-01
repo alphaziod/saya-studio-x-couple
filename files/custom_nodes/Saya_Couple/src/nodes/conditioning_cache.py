@@ -111,7 +111,7 @@ def release_clip(clip: Any) -> None:
     encoder.
     """
     try:
-        import comfy.model_management as model_management  # type: ignore
+        from comfy import model_management  # type: ignore
 
         patcher = clip.patcher
         model_management.unload_model_and_clones(patcher)

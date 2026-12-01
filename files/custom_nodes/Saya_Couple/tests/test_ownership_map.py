@@ -151,11 +151,12 @@ def test_background_region():
          "MultiMaskCouple (S2, Hires, Phase 6): scene region on the background mask")
     c.eq(len(seen["neg"]), 3, "the background keeps a negative")
 
+    import json
+
+    from saya_couple.src.nodes import conditioning_cache as cache
     from saya_couple.src.nodes import couple_reconstruct as cr
     from test_conditioning_cache import _Env
-    from saya_couple.src.nodes import conditioning_cache as cache
     from test_multi_couple import _FakeClip, _FakeModel
-    import json
     identities = json.dumps([{"role": "phase_model", "identifier": "base.safetensors", "source": "checkpoint_hub_widget"},
                              {"role": "base_clip", "identifier": "base.safetensors", "source": "checkpoint_hub_widget"}])
     calls = {}

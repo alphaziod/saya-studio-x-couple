@@ -5,10 +5,10 @@ import copy
 from types import SimpleNamespace
 
 import torch
-from torch import nn
-
 from harness import PACK_ROOT, Check, load_pack
-from test_multi_couple import _FakeClip, _FakeModel as _OldFakeModel, _attn2_patches, _cond, _mask, _run_patch
+from test_multi_couple import _attn2_patches, _cond, _FakeClip, _mask, _run_patch
+from test_multi_couple import _FakeModel as _OldFakeModel
+from torch import nn
 
 DIM, HEADS, DHEAD, CTX = 16, 2, 8, 8
 NODES = PACK_ROOT / "src" / "nodes"
@@ -25,9 +25,8 @@ class _RawModel:
 
     def __init__(self, block_class=None):
         load_pack()
-        import comfy.ldm.modules.attention as attention
         import comfy.ops
-
+        from comfy.ldm.modules import attention
         from comfy.ldm.modules.diffusionmodules.openaimodel import UNetModel
 
         unet = UNetModel(image_size=8, in_channels=4, model_channels=32, out_channels=4, num_res_blocks=[1, 1], dropout=0, channel_mult=(1, 2),
@@ -71,7 +70,7 @@ def _node():
 
 
 def _inputs():
-    return dict(clip=_FakeClip(), mask_1=_mask(1), mask_2=_mask(0), pos_1=_cond(1.0), neg_1=_cond(0.3), pos_2=_cond(2.0), neg_2=_cond(-0.3), main=_cond(9.0))
+    return {"clip": _FakeClip(), "mask_1": _mask(1), "mask_2": _mask(0), "pos_1": _cond(1.0), "neg_1": _cond(0.3), "pos_2": _cond(2.0), "neg_2": _cond(-0.3), "main": _cond(9.0)}
 
 
 def _leaves(obj):
@@ -202,7 +201,7 @@ def test_dual_fail_closed_model():
     refused(m, "object patch __class__ (ReSDPatcher style)", "__class__")
     m = _RawModel(); m.object_patches["diffusion_model.__class__"] = object
     refused(m, "object patch on diffusion_model.__class__", "__class__")
-    import comfy.ldm.modules.attention as attention
+    from comfy.ldm.modules import attention
 
     class ReBlock(attention.BasicTransformerBlock):
         pass

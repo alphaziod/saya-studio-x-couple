@@ -1,7 +1,6 @@
 """SayaSplitMask geometry, sizing, dtype, and complement contracts."""
 
 import torch
-
 from harness import Check, load_pack
 
 
