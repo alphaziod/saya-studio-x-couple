@@ -39,7 +39,7 @@
   {
    "path": "README.md",
    "type": "markdown",
-   "sha256": "6c9ab4b422e1ff892825a10c3027c0c9abe190cc8564e2fcd7381686ec692f52",
+   "sha256": "c5a4c2a13286d28e86ab327c1315602eb9a443d104222b48eb33a145079c24df",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -59,6 +59,17 @@
    "description": ""
   },
   {
+   "path": "__init__.py",
+   "type": "python",
+   "sha256": "a11d5d8b7753a31b32d9aa924359278e6623637bf9417c249d896bc4d739a84e",
+   "destination": null,
+   "origin": "Saya Couple (original)",
+   "license": "GPL-3.0-or-later",
+   "required": false,
+   "component": "docs",
+   "description": ""
+  },
+  {
    "path": "compatibility.json",
    "type": "json",
    "sha256": "7c38300a69f8b452e8d47d1f85c7430165941d20b939f9a6f9020dd1b7c9e1e2",
@@ -68,6 +79,28 @@
    "required": false,
    "component": "installer",
    "description": "installer / release tooling"
+  },
+  {
+   "path": "requirements.txt",
+   "type": "text",
+   "sha256": "d45296722154a5fd5f85be535b44b71983d6cea568a9ca142342d3cbfaa98e23",
+   "destination": null,
+   "origin": "Saya Couple (original)",
+   "license": "GPL-3.0-or-later",
+   "required": false,
+   "component": "docs",
+   "description": ""
+  },
+  {
+   "path": "ruff.toml",
+   "type": "toml",
+   "sha256": "b7ef21ffbb04aac5c80f7b9561b578ac75e601432569741bf660ccdf7d8283de",
+   "destination": null,
+   "origin": "Saya Couple (original)",
+   "license": "GPL-3.0-or-later",
+   "required": false,
+   "component": "docs",
+   "description": ""
   },
   {
    "path": "saya",
@@ -180,6 +213,17 @@
    "description": ""
   },
   {
+   "path": "docs/images/social-preview.png",
+   "type": "png",
+   "sha256": "a385cee604b7b78cf840a97021234c4397eab6ac507df1fbb4c9ee9247220b19",
+   "destination": null,
+   "origin": "Saya Couple (original)",
+   "license": "GPL-3.0-or-later",
+   "required": false,
+   "component": "docs",
+   "description": ""
+  },
+  {
    "path": "docs/images/solo_example.png",
    "type": "png",
    "sha256": "36211898720350a81cf2f64d5942c93687596bcaf282436dcd00cc5f281eae46",
@@ -259,8 +303,19 @@
   {
    "path": "files/custom_nodes/Saya_Couple/__init__.py",
    "type": "python",
-   "sha256": "3c8355581b4c22c1a6bb39c2194b9be8a5280bae224f4ed427ec30f679b83591",
+   "sha256": "07700454bc91a71fbe62d3f35f6fb7e1b42b5cfedcef830ace05e9dc2be2eee4",
    "destination": "custom_nodes/Saya_Couple/__init__.py",
+   "origin": "Saya Couple (original)",
+   "license": "GPL-3.0-or-later",
+   "required": true,
+   "component": "saya_node",
+   "description": "Saya Couple custom node pack"
+  },
+  {
+   "path": "files/custom_nodes/Saya_Couple/pyproject.toml",
+   "type": "toml",
+   "sha256": "46ab7aeccc92e258e7c2cefe19ae0febefcdf04cf4410dcb4e71d1b9b1da3998",
+   "destination": "custom_nodes/Saya_Couple/pyproject.toml",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
    "required": true,
@@ -270,7 +325,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/registry.py",
    "type": "python",
-   "sha256": "8f8caf5059e40929d1beefe456d6b871f476b43bd01b03ca7e11b696ecc45096",
+   "sha256": "a411b4df966fcaee02b6a447e6ab726c971fefd1d5daac948f1069fb0be80a52",
    "destination": "custom_nodes/Saya_Couple/registry.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -380,7 +435,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/duo_geometry/usdu_pass_node.py",
    "type": "python",
-   "sha256": "a8ba2d1a964e72dded9291c864b726fdc5a7459a91c0b26d333bdd73092cdb55",
+   "sha256": "2daaeecc4710b619f2689d0072be9029f3cdfa3992e1005e75133e7d44abbd52",
    "destination": "custom_nodes/Saya_Couple/src/duo_geometry/usdu_pass_node.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -402,7 +457,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/engine/dual_attention.py",
    "type": "python",
-   "sha256": "9bf6ea684ea320fc8b168010f880323589d522be39229ae12674c7f22213a5e4",
+   "sha256": "379536e7ee4c8170ceeeb85b06429214ecddc7c53dc7b25e1fcb7432d4bf16e4",
    "destination": "custom_nodes/Saya_Couple/src/engine/dual_attention.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -435,7 +490,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/nodes/background_picker.py",
    "type": "python",
-   "sha256": "59f9b0644ba0fe9514cf6de2e6b379147106421f228330572fbde4bb8fe52376",
+   "sha256": "b66799ba988f599c6f55a675859983fc5d8a0be10b011af38351b8ce3f33638f",
    "destination": "custom_nodes/Saya_Couple/src/nodes/background_picker.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -446,7 +501,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/nodes/chroma_anchor.py",
    "type": "python",
-   "sha256": "fbe3e1fcf7fd3c3d1aa7502570c18080f1fadaa60875d65d2a0e7bb4af8ed1cf",
+   "sha256": "99899c8adb05e7454ac9d6e34152471afc96e3954b20f2d8e2acd619c55cd567",
    "destination": "custom_nodes/Saya_Couple/src/nodes/chroma_anchor.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -457,7 +512,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/nodes/conditioning_cache.py",
    "type": "python",
-   "sha256": "8e684484ef4c6e32f8ff0feff57d5f0c7db95ce3565c564ffccfd3958ba6dbfd",
+   "sha256": "a89aac4bb883b201668415e3aa019f1c9887f153b64f112a9dd96f0e8046fdf6",
    "destination": "custom_nodes/Saya_Couple/src/nodes/conditioning_cache.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -468,7 +523,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/nodes/couple_context.py",
    "type": "python",
-   "sha256": "c30dab185e931cabe114da83d3f37f77881d2118fe65881ca6328e0e89cef36e",
+   "sha256": "2ab95740287f601453eb8c0d8ecbdc7211303cac36975c99e3050d5994af422c",
    "destination": "custom_nodes/Saya_Couple/src/nodes/couple_context.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -479,7 +534,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/nodes/couple_hidream_reconstruct.py",
    "type": "python",
-   "sha256": "26a94ca8961362d575fdfcdd52d330222c269d5dd4f84630bcbd15d749fbefcc",
+   "sha256": "efb2e81d72e52bf58f653fc33336f70c375008f1cb977a6b8f74cc88ceb98fbb",
    "destination": "custom_nodes/Saya_Couple/src/nodes/couple_hidream_reconstruct.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -523,7 +578,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/nodes/couple_reconstruct.py",
    "type": "python",
-   "sha256": "472cf84f0e931c96835106844d14a32f352a5d357eb60367d29a4974d5491a3a",
+   "sha256": "58a7ad3619646fd214487daec7bb58a554a4581953b0b32201d94d0c6341053c",
    "destination": "custom_nodes/Saya_Couple/src/nodes/couple_reconstruct.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -611,7 +666,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/nodes/image_phases.py",
    "type": "python",
-   "sha256": "6912e9f558085c7deb59a8d5b3c9801eb90c0965dabb58996e222078fdd9510b",
+   "sha256": "654fab79751d67bcd581cbcc745084f51dfc3958fc141e5c58944acdc1153628",
    "destination": "custom_nodes/Saya_Couple/src/nodes/image_phases.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -699,7 +754,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/nodes/region_masks.py",
    "type": "python",
-   "sha256": "e3db3616b9924776714d1ea1d31b34e297970562283af106537c8b05bcf2ba2e",
+   "sha256": "552b9b0c48d43408779c8785657a04ef6d3587e3f10d4b333c5990dc1e319525",
    "destination": "custom_nodes/Saya_Couple/src/nodes/region_masks.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -721,7 +776,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/nodes/saya_attention_couple.py",
    "type": "python",
-   "sha256": "eb55424a42f382344a3ea6d2d47a0b1c85ba7acf31e8f403c6348c66f9298685",
+   "sha256": "2bcec626a51265973df7bd4ea8e3c1b8831d1351c52023bd3f6397e10c1e7c06",
    "destination": "custom_nodes/Saya_Couple/src/nodes/saya_attention_couple.py",
    "origin": "adapted from pamparamm/ComfyUI-ppm 'Attention Couple (PPM)' node",
    "license": "AGPL-3.0-or-later",
@@ -732,7 +787,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/nodes/saya_dual_attention.py",
    "type": "python",
-   "sha256": "8cc0ce9983aa569f6fdb6c9b2a30d2176edea891eb8def46c8b5342adbc9a579",
+   "sha256": "a82ac37b8a67000b6cf9660246f8fe9405548152cf45cdcaaf76621f82a15a72",
    "destination": "custom_nodes/Saya_Couple/src/nodes/saya_dual_attention.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -754,7 +809,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/nodes/saya_multi_couple.py",
    "type": "python",
-   "sha256": "bf7b952b5b283f3a94e3c6e6fe7009541cc6439a92a22f802caa5ed1afbd9b78",
+   "sha256": "f6f2030db5666ee2e19f4a8def73034f76e8c5d32c115bd15a6343f3baeeba45",
    "destination": "custom_nodes/Saya_Couple/src/nodes/saya_multi_couple.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -776,7 +831,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/nodes/saya_split_mask.py",
    "type": "python",
-   "sha256": "1d97f0c4389ed5abb493eebfb999cbba30f32582979ec896e5ab39c1584b5c42",
+   "sha256": "958960653249df863b294a24f7f3d3f31c1c3452e8b64a4117d88fb55a3a162c",
    "destination": "custom_nodes/Saya_Couple/src/nodes/saya_split_mask.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -853,7 +908,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/ppm_vendor/attention_couple/cosmos_couple.py",
    "type": "python",
-   "sha256": "f27f73f9c61bf7d9ef74fbedc82ec113ec10f40cfb200f379c2136082d57abaf",
+   "sha256": "05f19103197fb1d0f300f3d73d67f30923a9bd98e337abff048b26b317cc814a",
    "destination": "custom_nodes/Saya_Couple/src/ppm_vendor/attention_couple/cosmos_couple.py",
    "origin": "pamparamm/ComfyUI-ppm (vendored)",
    "license": "AGPL-3.0-or-later",
@@ -886,7 +941,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/ppm_vendor/negpip/anima_negpip.py",
    "type": "python",
-   "sha256": "4a25d4731ff3e64d71cc1ae38c93478a456b186bdd7e6cdc7750cdb67d4398b4",
+   "sha256": "e2f469edd88037faa079721d94c462860dbb8ea723752daad349ad7c69055e02",
    "destination": "custom_nodes/Saya_Couple/src/ppm_vendor/negpip/anima_negpip.py",
    "origin": "pamparamm/ComfyUI-ppm (vendored)",
    "license": "AGPL-3.0-or-later",
@@ -930,7 +985,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/src/services/image_phases.py",
    "type": "python",
-   "sha256": "2a05258e8bde3d69c88ad1ba4af16a34a119bcda6fc7decfc5e6b6f3e6f755be",
+   "sha256": "0dfa7dd264c3994b04c1b08d0dc7e7c194fcf62ab0a446f6d768c65bf4cf20a8",
    "destination": "custom_nodes/Saya_Couple/src/services/image_phases.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -963,7 +1018,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/diag_saya_dual_propagation.py",
    "type": "python",
-   "sha256": "7e979112c6c7a1c469c831994c97d9c1873ed4a0e5067350a5a1c81433e821fa",
+   "sha256": "b3dff008210ef7e60ec15ea2827dc9b88c38761a77201c1aae62ab0a9c545d4f",
    "destination": "custom_nodes/Saya_Couple/tests/diag_saya_dual_propagation.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -985,7 +1040,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/run_all.py",
    "type": "python",
-   "sha256": "e6f57b419182c3ded67c5ca082a24f7b399c7df082bdcc690a980db3b62c0ba6",
+   "sha256": "2e79137b0d777aed77041a1285d17b3878683e2947bf4ac6c2565236c067885f",
    "destination": "custom_nodes/Saya_Couple/tests/run_all.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -996,7 +1051,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_action_imprint.py",
    "type": "python",
-   "sha256": "153fd6ca3521da30e48318df401024f80a5379d238311bcbaa3ee879bdfa1732",
+   "sha256": "29a9c8226751935014ac2254a5e77d4d9cb10aaba250032ce532f78c4e06d85c",
    "destination": "custom_nodes/Saya_Couple/tests/test_action_imprint.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1007,7 +1062,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_audit_regressions.py",
    "type": "python",
-   "sha256": "b388da6b8f4f4bcaf0fb04ddf00d062ffe48419770d56a52a2975a726bee4437",
+   "sha256": "ad74e33499bfdcdca9aacc98f337e9694314e244b14d19ba1dceb973d88a9e98",
    "destination": "custom_nodes/Saya_Couple/tests/test_audit_regressions.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1018,7 +1073,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_background_picker.py",
    "type": "python",
-   "sha256": "aa60a483c3553540d533e41295541ebb49b5edd1cfa981219781ee2e3356d268",
+   "sha256": "7b7ab2f7e2c58237c5b19670b741891632154c5d16919513d8ff120dcf5c82a3",
    "destination": "custom_nodes/Saya_Couple/tests/test_background_picker.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1040,7 +1095,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_core_saya_dual.py",
    "type": "python",
-   "sha256": "7ca8d0346a8b773bc5cbc6453d05bc78372a54d34b35d77028e8a248e02dba4a",
+   "sha256": "aa8bb535810735d41fc7204d53be5855c3af3aa1eaf024d8bd064f32a0eb8b2a",
    "destination": "custom_nodes/Saya_Couple/tests/test_core_saya_dual.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1062,7 +1117,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_couple_crop_f8.py",
    "type": "python",
-   "sha256": "8e7731bcb6a977e4a9f6417f6a3851fdea3633e844bcc3a2b5a3d77581215db7",
+   "sha256": "aff79a2d4ca96415969acaadb83176090fad12f784a8e6f5df09615cf581406f",
    "destination": "custom_nodes/Saya_Couple/tests/test_couple_crop_f8.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1073,7 +1128,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_deprecated.py",
    "type": "python",
-   "sha256": "33da4e7547a185c87b89537d8e12a3ca62d6ee35f005e429a98706a3a7ff9b01",
+   "sha256": "df19d97f8660f09bca1f286e5cd20f52437f683099f0d4f48ef81f6b3f029d6e",
    "destination": "custom_nodes/Saya_Couple/tests/test_deprecated.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1084,7 +1139,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_detailer_crop.py",
    "type": "python",
-   "sha256": "dd1ecf5ec94bcbfe086421bd32482a2e11b2803ab367daaa1b265d043e194618",
+   "sha256": "d6471e81d1f97757aa9101eb089ae29207fd82d3dfc1e97793401f1709eda0d4",
    "destination": "custom_nodes/Saya_Couple/tests/test_detailer_crop.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1095,7 +1150,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_dual_wiring.py",
    "type": "python",
-   "sha256": "4d600c92ae4625c500a71eb704ac61234aaac1b375f64e31d483e72fc05020ad",
+   "sha256": "1e762b19bf98e88f9f17e32624d11057e70bf8773dfa4a33b603af6dc4ffd158",
    "destination": "custom_nodes/Saya_Couple/tests/test_dual_wiring.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1106,7 +1161,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_fable_audit.py",
    "type": "python",
-   "sha256": "a395a35b4e9c0ad2422266bd69a5d99d0915fd7d087bea6e8833aecc927db6e9",
+   "sha256": "2a1cad68116aa9f700836e489171c03c099a3b9b330d4585815a4b0bab3f33a1",
    "destination": "custom_nodes/Saya_Couple/tests/test_fable_audit.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1128,7 +1183,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_geometry.py",
    "type": "python",
-   "sha256": "5278c3820ca3617ccbe024dd9733363bc9b1c6e425c76e88ff015aa21daa1ef1",
+   "sha256": "c214b810a8c0e757ef3e21505319962e0b77880d688afefb64b91174dfb3ce90",
    "destination": "custom_nodes/Saya_Couple/tests/test_geometry.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1139,7 +1194,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_hidream_attention.py",
    "type": "python",
-   "sha256": "f807f28ef1fa6e67036084bb71862f62d524ac3515088e066f1102dac4ae73fe",
+   "sha256": "52c4a2afa54424f55de02405896f528ebf61195d8a4ecf24ae273e2f1fb3508c",
    "destination": "custom_nodes/Saya_Couple/tests/test_hidream_attention.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1161,7 +1216,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_hidream_safe_scale.py",
    "type": "python",
-   "sha256": "5f42ad25291ecba8ed6ff0a19a46098f1d8360b2071f8b99f80b17edf765d0b4",
+   "sha256": "f9d59fb157bc197392ff68f2117f82e4b94e245acd7b9a802c3ad9339ba8bca7",
    "destination": "custom_nodes/Saya_Couple/tests/test_hidream_safe_scale.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1172,7 +1227,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_hires_fix_resize.py",
    "type": "python",
-   "sha256": "ec74d64aadcc6fbb46bb09ec621f13652c18f38cc992f3c635451aa261f0a7c9",
+   "sha256": "cd1cb92ab4299c8a518c37d771409f3492361296394192f80facf6568f0c0f09",
    "destination": "custom_nodes/Saya_Couple/tests/test_hires_fix_resize.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1183,7 +1238,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_hires_fix_target.py",
    "type": "python",
-   "sha256": "12806eb9d712d392d9a15679067bd091afa4fb26e28e312ee9560457389db77e",
+   "sha256": "e41a0e04d91c98ceee7a783d561b2572a2d050a8fa7fb39c7bffd70f88eb8251",
    "destination": "custom_nodes/Saya_Couple/tests/test_hires_fix_target.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1249,7 +1304,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_multi_couple.py",
    "type": "python",
-   "sha256": "bc438e5021a932b72df23981f0ad8adb39e548801e2ccd48ee8999b22dcb6530",
+   "sha256": "e782ec9e22ad821160988b27b208c69ed06b954f3050d455054da39fd322ff7f",
    "destination": "custom_nodes/Saya_Couple/tests/test_multi_couple.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1260,7 +1315,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_multimask_grid.py",
    "type": "python",
-   "sha256": "9af443231a89115c2c9c056022e52bab04183dc142529402a605785ebb99200e",
+   "sha256": "1a01b39c3f2358ecf21fc4b8cfc74d5095eed70ea04f9150105e11a7daaeb843",
    "destination": "custom_nodes/Saya_Couple/tests/test_multimask_grid.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1271,7 +1326,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_naturalize_postprocess.py",
    "type": "python",
-   "sha256": "3e24622b2469815d522cd7a21812007575255d89c6ce01a7dfc4f78133b7ec9a",
+   "sha256": "3c98cf89b5836a0fa309e2fe4cb8eeb015260388645ce00ebc445e35fd821999",
    "destination": "custom_nodes/Saya_Couple/tests/test_naturalize_postprocess.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1282,7 +1337,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_nodes_compute.py",
    "type": "python",
-   "sha256": "296ffa2489457134f0b188488da821c4b49ae6a475052c3a1523970eefab3795",
+   "sha256": "9b459f048412fd5f7239326d2bba1c59fdd49241bc86fe867cbf4a62ab87c30f",
    "destination": "custom_nodes/Saya_Couple/tests/test_nodes_compute.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1304,7 +1359,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_ownership_map.py",
    "type": "python",
-   "sha256": "88122130a03566594adff036290fefcbf8f3bb75ef7f566b830103d1bd993a7b",
+   "sha256": "00add893a742c4e1766ed100ecd63432e3b1fe2707a15e3fb155615ce5c52a01",
    "destination": "custom_nodes/Saya_Couple/tests/test_ownership_map.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1337,7 +1392,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_phase_restart_restore.py",
    "type": "python",
-   "sha256": "6712b5f402339ada71d3f4c2b4ec7b653f93378584ba66e82ccbfc5b81c8b54f",
+   "sha256": "931d6b4aaa6bbe751fb9b365c996db082c37b532077469e3cc5e643026871fda",
    "destination": "custom_nodes/Saya_Couple/tests/test_phase_restart_restore.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1348,7 +1403,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_phase_services.py",
    "type": "python",
-   "sha256": "504688a338dbfa3f556c69309215080efef31f20e04b3e7d7afbf74542cc38df",
+   "sha256": "8ebd0e429dd8297d0613a63204cbaa3538c2ba53659281e9f21f702ba34cb3f8",
    "destination": "custom_nodes/Saya_Couple/tests/test_phase_services.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1392,7 +1447,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_saya_role.py",
    "type": "python",
-   "sha256": "b0619f56782205b6a23168d0ab7595f62aad3f44882b4ed2b6d9bbf199d218da",
+   "sha256": "eb076b024f19f1bc5123b8321fdd71518304d6686e737d651853cc28ba049311",
    "destination": "custom_nodes/Saya_Couple/tests/test_saya_role.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1403,7 +1458,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_split_mask.py",
    "type": "python",
-   "sha256": "53961531f19b7dc46dea1aa75bc47c457a689b4f2c8c31a1b550f3129008a69f",
+   "sha256": "ab1f9372168d9033f95f5d36dae7af4fd773897971f4108d419f257400b727c3",
    "destination": "custom_nodes/Saya_Couple/tests/test_split_mask.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1414,7 +1469,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_upscale_mode.py",
    "type": "python",
-   "sha256": "75a0ff210117033a07ebc6b84866d58317a944a732efa3983f608b094dc351b6",
+   "sha256": "f8bf9c0d8fe3b544fd5c78eeec47483f120711c6a4c72612877468e54ac4b9fc",
    "destination": "custom_nodes/Saya_Couple/tests/test_upscale_mode.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1458,7 +1513,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tests/test_warmup_gate.py",
    "type": "python",
-   "sha256": "788d660e8b20c1a73f9c5cc68cdfe41f4769c008fd9a1f5e10793c59304cd694",
+   "sha256": "0dbea45283439be126aeea7598fcfcd4af4917b9959d7b8b115da18f6f8fdd11",
    "destination": "custom_nodes/Saya_Couple/tests/test_warmup_gate.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1491,7 +1546,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tools/check_comfyui_compat.py",
    "type": "python",
-   "sha256": "b2a884d65df8ba32e0313a205406b2851db38a04b36a0ef299e58f28333149c6",
+   "sha256": "332c9e4ea6039611663426cf501b0e5611b5662a9b36546310dc8c05e7a6e340",
    "destination": "custom_nodes/Saya_Couple/tools/check_comfyui_compat.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1513,7 +1568,7 @@
   {
    "path": "files/custom_nodes/Saya_Couple/tools/core_patches/apply_amd_vram_patch.py",
    "type": "python",
-   "sha256": "6579b044e3751e0d6393601d8e28ef953fe2595b6c2035c4195d3b8d833411b9",
+   "sha256": "1e49b77a2bc23d8f6bbb36fc2d96ba58fd8ee2fdeeaac8df0f3414da796f9fd2",
    "destination": "custom_nodes/Saya_Couple/tools/core_patches/apply_amd_vram_patch.py",
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1645,7 +1700,7 @@
   {
    "path": "installer/saya_installer/cli.py",
    "type": "python",
-   "sha256": "8e0f398301a862a6042c24b2c751e1c5bb999f1dae869dfff862617b8154dfab",
+   "sha256": "cdc1a232fd2101491d8cb1740c5bee6a7e55b5da0847b79100ff4ebfc5ac795f",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1667,7 +1722,7 @@
   {
    "path": "installer/saya_installer/gpu.py",
    "type": "python",
-   "sha256": "4e3bbdb3168174495db170aa56a6141c0cb2398c6755eff7fd482064935a5ec0",
+   "sha256": "5edc43ff01d4134037e4120fd59f0b0de100d521a9d69ecd978f35f6954ea0ed",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1689,7 +1744,7 @@
   {
    "path": "installer/saya_installer/smoke.py",
    "type": "python",
-   "sha256": "79e96e3b091517084668c90c3196a3dca0ec8ee7ed737955140a27be26c57d7b",
+   "sha256": "6e0473ab71774bcc8606b4bdbd456cf5ecf816de71a6653af8b364c52264f719",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1700,7 +1755,7 @@
   {
    "path": "installer/saya_installer/studio_app.py",
    "type": "python",
-   "sha256": "9f637106fe215ce8b6081126c585c1267bd898a716774a106f4ff328c23d6cb2",
+   "sha256": "8b635515f8541288fdd447274918209bc74c0d75a9e0521a4e2451a0a2d45336",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1793,7 +1848,7 @@
   {
    "path": "tests/installer_scenarios.py",
    "type": "python",
-   "sha256": "1190a33de880452871761405bf1292a21ff63986eb7236ff02a0c093e42e3e87",
+   "sha256": "436656be7baab5bdf5b91dd77f5d60b39bdd39736efbe9aa3665767289805c5f",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1804,7 +1859,7 @@
   {
    "path": "tests/live_demo_check.py",
    "type": "python",
-   "sha256": "89767b40e7e6d7a6087248607352937577cd245438c0104dd726d34d3704d627",
+   "sha256": "25a1e0ee28c5486f5773a5f748376a4ccc02944e3117717521f5b0ae94647dd9",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1815,7 +1870,7 @@
   {
    "path": "tests/proof_gain.py",
    "type": "python",
-   "sha256": "d081ea85f9889b80dfac9ec24f78025f73d4cddb49e0408ee23c9c7cbff20c45",
+   "sha256": "303927423f20fa7705c390b6afdd20406c3ced804ca00b4e4e56df253e66bb37",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1826,7 +1881,7 @@
   {
    "path": "tests/run_campaign.py",
    "type": "python",
-   "sha256": "24a5a28279acdebbc0b655b59d50ef3554843ee058f74c3157f4af9fd9e2a429",
+   "sha256": "8d7a527c78f7960647b2cf90c73a0af04ff5d7830110998f7ac7bb3b442bc1af",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1837,7 +1892,7 @@
   {
    "path": "tests/test_release_bundle.py",
    "type": "python",
-   "sha256": "2abd34c7b971e02e4fbc23148f4abbafd68d893d19fa68c5b6e68ba2864aea1b",
+   "sha256": "09526585fac6c4f5a22451d34ccdd31b206e0470f0d8de27a3eaf3674572ebca",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1848,7 +1903,7 @@
   {
    "path": "tests/test_studio_app.py",
    "type": "python",
-   "sha256": "a279ab37d99166f0ebdd9dde06c9ce274815956df481a9a6ede2167976945dc4",
+   "sha256": "e26177eb73fab8e5e7b23153b665569429be0bb5b3f4861891e9fc126e7f50dd",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1870,7 +1925,7 @@
   {
    "path": "tools/build_demo_workflow.py",
    "type": "python",
-   "sha256": "8b8b385ddd56a03691285d5327f15decfd36c48a7abb004a6da54e0411ec1558",
+   "sha256": "fcca95a90e9bbb11b741b7256a370265bc946c874040ff585fc130fc09d3ff34",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1881,7 +1936,7 @@
   {
    "path": "tools/build_full_workflow.py",
    "type": "python",
-   "sha256": "795a9453e3e936ea89c566cff57f180237979d5da577ca6d754e4f6a3a48fe89",
+   "sha256": "54174a3d48d813aec4ede761889760f7a8fbdbf960ee198c8c9f6a8cbe1b32af",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1903,7 +1958,7 @@
   {
    "path": "tools/build_release_bundle.py",
    "type": "python",
-   "sha256": "c228b19eb350dbb3797b393612d97fa1c5cdf57ae2ed83a04385e83864efc608",
+   "sha256": "571d34faa32df048e5e69e2eda041260713e7967228961b2c50d89eebb0fe913",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1925,7 +1980,7 @@
   {
    "path": "tools/migrate_workflow_v220.py",
    "type": "python",
-   "sha256": "e277da43be93f099e9b8dfcf56f27a9ca69c6f81e31903e99eb523b5edc1ff3d",
+   "sha256": "ba59fdde18a3896e6c38f906e04738abd5d2256da0740c4ce7ee5ed8008aac9a",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1936,7 +1991,7 @@
   {
    "path": "tools/scan_history.py",
    "type": "python",
-   "sha256": "f5d505f6fa9daecc524b08bc63add6fb521b5e4794bcdbc4c22e19d546c25d89",
+   "sha256": "2277744ff7d85f6365cabf64f30ea70db0787561d2e5ef15fd3cedf6972a0684",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
@@ -1947,7 +2002,7 @@
   {
    "path": "tools/scan_personal_data.py",
    "type": "python",
-   "sha256": "e6e87436e8c06e24a5d75453bc6ac9afc7ea1f91c4e99c2c95c7f6fb67a43c66",
+   "sha256": "6aef9dac1b7a5ff055ab8767dd3dfb665a47d4d9fc80d7885434d63ce4834b3a",
    "destination": null,
    "origin": "Saya Couple (original)",
    "license": "GPL-3.0-or-later",
